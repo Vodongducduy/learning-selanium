@@ -119,7 +119,12 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   check('Flashcard rating saved to localStorage', fcStore && Object.values(fcStore).some(v => v.r === 'known'));
 
   // 7. Quiz: answers hidden until submit, score after submit
-  await page.goto(URL + '#/group/1/quiz', { waitUntil: 'load' });
+  await page.goto(URL + '#/quiz', { waitUntil: 'load' });
+  await sleep(60);
+  await page.select('[data-qz="mode"]', 'group');
+  await sleep(40);
+  await page.select('[data-qz="arg"]', '1');
+  await page.click('[data-qz="start"]');
   await sleep(60);
   let quizText = await page.$eval('#main', e => e.textContent);
   check('Quiz hides correct answers before submit', !/Đáp án đúng:/.test(quizText));
@@ -131,52 +136,6 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   check('Quiz reveals answers and score after submit', /Điểm:/.test(quizText) && /Đáp án đúng:/.test(quizText), names.length + ' questions in group 1');
   const quizStore = await page.evaluate(() => JSON.parse(localStorage.getItem('sbvab-v1')).quiz);
   check('Quiz results saved', Object.keys(quizStore).length === names.length);
-
-  // 7b. Mixed practice and per-part practice are separate pages with separate state
-  const go = async (r) => { await page.goto(URL + r, { waitUntil: 'load' }); await sleep(60); };
-  const quizIds = () => page.$$eval('[data-qz="pick"]', els => Array.from(new Set(els.map(e => e.dataset.q))));
-  const mainText = () => page.$eval('#main', e => e.textContent);
-  await go('#/quiz');
-  const mixedIds = await quizIds();
-  check('Mixed quiz defaults to 10 random questions, untouched by part quiz', mixedIds.length === 10 && !/Điểm:/.test(await mainText()), mixedIds.length);
-  await go('#/lesson/3/quiz');
-  const lessonIds = await quizIds();
-  check('Lesson quiz holds only that lesson', lessonIds.length === 3 && lessonIds.every(i => i.startsWith('Q3-') || /^Q3\D/.test(i)), lessonIds.join(','));
-  await go('#/group/1/quiz');
-  check('Group quiz keeps its own submitted state', /Điểm:/.test(await mainText()) && (await quizIds()).length === names.length);
-  await go('#/quiz');
-  check('Mixed quiz keeps the same set after visiting parts', (await quizIds()).join() === mixedIds.join());
-
-  const cardCount = async () => +(await mainText()).match(/Thẻ 1 \/ (\d+)/)[1];
-  await go('#/flash');
-  const allCards = await cardCount();
-  await go('#/group/2/flash');
-  const groupCards = await cardCount();
-  await page.select('[data-fcf="diff"]', 'Dễ');
-  await sleep(60);
-  await go('#/lesson/21/flash');
-  const lessonCards = await cardCount();
-  const lessonDiff = await page.$eval('[data-fcf="diff"]', e => e.value);
-  check('Flashcard pages are scoped (all / group / lesson)', allCards === 141 && groupCards === 54 && lessonCards === 3, [allCards, groupCards, lessonCards].join('/'));
-  check('A filter chosen in one part does not leak into another', lessonDiff === 'all', lessonDiff);
-
-  await go('#/lesson/3');
-  const links = await page.$$eval('#main a', a => a.map(x => x.getAttribute('href')));
-  check('Lesson page links to its own flashcards and quiz', links.includes('#/lesson/3/flash') && links.includes('#/lesson/3/quiz'));
-  await go('#/group/2');
-  const glinks = await page.$$eval('#main a', a => a.map(x => x.getAttribute('href')));
-  check('Group page links to its own flashcards and quiz', glinks.includes('#/group/2/flash') && glinks.includes('#/group/2/quiz'));
-  await page.setViewport({ width: 390, height: 844, isMobile: true });
-  const narrow = [];
-  for (const r of ['#/flash', '#/quiz', '#/group/2/flash', '#/group/2/quiz', '#/lesson/37/flash', '#/lesson/37/quiz']) {
-    await go(r);
-    const o = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-    if (o > 1) narrow.push(r + '=' + o);
-  }
-  check('Practice pages fit 390px width', narrow.length === 0, narrow.join(' '));
-  await page.setViewport({ width: 1280, height: 900 });
-  await go('#/group/2/flash');
-  await page.screenshot({ path: SHOTS + '/shot-group-flash.png' });
 
   // 8. Mock audit
   await page.goto(URL + '#/audit', { waitUntil: 'load' });

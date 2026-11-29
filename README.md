@@ -33,9 +33,8 @@ Nội dung bám theo hai bảng: **bảng kỹ năng Automation Test** (nhóm 1�
 | 6. Software Testing Foundation | 5 bài: Năng lực Tester và khái niệm kiểm thử; Test Process và Test Plan; Test Levels và Test Types; Test Case và Test Design Techniques; Test Execution và quản lý Defect |
 | 7. Git & Phỏng vấn | 2 bài: Git cho Tester; Phỏng vấn: thái độ, kỹ năng mềm và tiếng Anh/Nhật |
 | Đánh giá phỏng vấn | 18 tiêu chí đúng tỷ trọng (tổng 100%); bạn tự đánh giá 0–4, app tính mức sẵn sàng và gợi ý chỗ cần ôn trước |
-| Ôn theo từng phần | Mỗi nhóm kỹ năng và mỗi bài có trang Flashcards và trang Quiz riêng, mở từ trang nhóm hoặc trang bài học |
-| Flashcards tổng hợp | 141 thẻ (3/bài). Lật thẻ, tự đánh giá, ghim, lọc theo độ khó/chế độ, xáo trộn (trang từng phần cũng có các thao tác này) |
-| Quiz tổng hợp | 141 câu (3/bài): ngẫu nhiên 10 câu, ôn câu sai hoặc toàn bộ |
+| Flashcards | 141 thẻ (3/bài). Lật thẻ, tự đánh giá, ghim, lọc theo nhóm/độ khó/chế độ, xáo trộn |
+| Quiz | 141 câu (3/bài): theo bài, theo nhóm, ngẫu nhiên hoặc ôn câu sai |
 | Mock Audit | 60 câu hỏi mở, có loại "Phỏng vấn". Đồng hồ tùy chọn |
 | Cheat Sheet / Glossary | 28 cặp so sánh / 76 thuật ngữ |
 | Weak Points / References | Chủ đề yếu theo dữ liệu của bạn / tài liệu theo bài (xem `SOURCE_REFERENCES.md`) |
