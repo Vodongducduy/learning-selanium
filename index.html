@@ -79,6 +79,12 @@ th{background:var(--panel2)}
 .progress>span{display:block;height:100%;background:var(--green);transition:width .3s}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
 .tabs button[aria-selected="true"]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.tabs a,.chips a{display:inline-flex;align-items:center;border:1px solid var(--border);background:var(--panel);color:var(--text);text-decoration:none}
+.tabs a{border-radius:8px;padding:.45rem .8rem;min-height:36px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.chips a{border-radius:999px;padding:4px 12px;min-height:32px;font-size:.85rem}
+.tabs a[aria-current="page"]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.chips a[aria-current="page"]{background:var(--blue-bg);color:var(--blue);border-color:var(--blue);font-weight:600}
 .hidden{display:none!important}
 details{margin:8px 0}summary{cursor:pointer;font-weight:600}
 
@@ -2115,10 +2121,11 @@ if (typeof module !== 'undefined' && module.exports) {
   /* ---------- sidebar ---------- */
   function buildNav(route) {
     var learn = [['#/', 'Dashboard', '⌂']].concat(GROUPS.map(function (g) { return ['#/group/' + g.n, g.title, g.n]; }));
-    var review = [['#/eval', 'Đánh giá phỏng vấn', '★'], ['#/flash', 'Flashcards', '▤'], ['#/quiz', 'Quiz', '?'], ['#/audit', 'Mock Audit', '🎙'], ['#/cheat', 'Cheat Sheet', '⇄'], ['#/glossary', 'Glossary', 'A'], ['#/weak', 'Weak Points', '!']];
+    var mixed = [['#/flash', 'Flashcards tổng hợp', '▤'], ['#/quiz', 'Quiz tổng hợp', '?'], ['#/audit', 'Mock Audit', '🎙']];
+    var review = [['#/eval', 'Đánh giá phỏng vấn', '★'], ['#/cheat', 'Cheat Sheet', '⇄'], ['#/glossary', 'Glossary', 'A'], ['#/weak', 'Weak Points', '!']];
     var other = [['#/refs', 'References', '§'], ['#/extra', 'Kiến thức bổ sung', '+'], ['#/data', 'Dữ liệu & Cài đặt', '⚙']];
     var html = '<div class="brand">Selenium Java Visual Audit Bootcamp<small>Học offline · Mô phỏng, không chạy Selenium thật</small></div>';
-    [['Học theo nhóm kỹ năng', learn], ['Ôn tập', review], ['Khác', other]].forEach(function (grp) {
+    [['Học theo nhóm kỹ năng', learn], ['Ôn tổng hợp', mixed], ['Đánh giá & tra cứu', review], ['Khác', other]].forEach(function (grp) {
       html += '<div class="nav-group">' + grp[0] + '</div><nav class="nav" aria-label="' + grp[0] + '">';
       grp[1].forEach(function (it) { html += navLink(it, route); });
       html += '</nav>';
@@ -2340,12 +2347,9 @@ if (typeof module !== 'undefined' && module.exports) {
     h += '<section class="card"><h2>' + sec('Câu hỏi phỏng vấn / audit') + '</h2>' + aud.map(function (a) {
       return '<details><summary>[' + esc(a.cat) + '] ' + esc(a.en) + '</summary><p><i>' + esc(a.vi) + '</i></p><p><b>Gợi ý trả lời (EN):</b> ' + esc(a.model) + '</p><p><b>Giải thích (VI):</b> ' + esc(a.viExp) + '</p><p><b>Từ khóa:</b> ' + a.kw.map(function (k) { return '<span class="kw">' + esc(k) + '</span>'; }).join('') + '</p><p><b>Câu hỏi tiếp theo:</b> ' + esc(a.follow) + '</p><p><b>Trả lời sai thường gặp:</b> ' + esc(a.mistake) + '</p></details>';
     }).join('') + '<p class="muted">Luyện đầy đủ trong <a href="#/audit">Mock Audit</a>.</p></section>';
-    var cards = CARDS.filter(function (c) { return c.lesson === +id; });
-    h += '<section class="card"><h2>' + sec('Flashcards của bài này') + '</h2>' + cards.map(function (c) {
-      return '<details><summary>' + esc(c.q) + '</summary><p><b>EN:</b> ' + esc(c.a) + '</p><p><b>VI:</b> ' + esc(c.vi) + '</p></details>';
-    }).join('') + '<p><a href="#/flash">Ôn tất cả thẻ →</a></p></section>';
-    var qs = QUIZ.filter(function (q) { return q.lesson === +id; });
-    h += '<section class="card"><h2>' + sec('Mini quiz (' + qs.length + ' câu)') + '</h2><p class="muted">Làm bài tương tác tại <a href="#/quiz">Quiz</a>. Dưới đây là danh sách câu hỏi:</p><ol>' + qs.map(function (q) { return '<li>' + esc(q.q) + '</li>'; }).join('') + '</ol></section>';
+    var sc = lessonScope(+id);
+    h += '<section class="card"><h2>' + sec('Flashcards của bài này') + '</h2><p><a class="pill blue" href="' + sc.base + '/flash">▤ Luyện ' + inScope(CARDS, sc).length + ' flashcard của bài này →</a></p></section>';
+    h += '<section class="card"><h2>' + sec('Quiz của bài này') + '</h2><p><a class="pill blue" href="' + sc.base + '/quiz">? Làm ' + inScope(QUIZ, sc).length + ' câu quiz của bài này →</a></p></section>';
     h += '<section class="card"><h2>' + sec('Tài liệu chính thức') + '</h2>' + refsHTML(L.refs) + '<p class="muted">Xác minh ngày: ' + esc(REF_VERIFIED) + '. Chi tiết trong SOURCE_REFERENCES.md.</p></section>';
     var at = ORDER.indexOf(+id), prevL = lessonById(ORDER[at - 1]), nextL = lessonById(ORDER[at + 1]);
     h += '<div class="row" style="justify-content:space-between">' + (prevL ? '<a href="#/lesson/' + prevL.id + '">← ' + esc(prevL.title) + '</a>' : '<span></span>') + (nextL ? '<a href="#/lesson/' + nextL.id + '">' + esc(nextL.title) + ' →</a>' : '<span></span>') + '</div>';
@@ -2415,13 +2419,13 @@ if (typeof module !== 'undefined' && module.exports) {
   function groupView(n) {
     var g = GROUPS[n - 1];
     if (!g) return '<p>Không có nhóm này.</p>';
-    return '<h1>' + g.n + '. ' + esc(g.title) + '</h1>' +
+    return '<h1>' + g.n + '. ' + esc(g.title) + '</h1>' + partTabs(groupScope(g.n), '') +
       '<div class="card"><h3 style="margin-top:0">Yêu cầu kỹ năng → bài đáp ứng</h3><table><tr><th>Nhóm con</th><th>Yêu cầu</th><th>Bài</th></tr>' + g.items.map(function (it) {
         return '<tr><td>' + esc(it[0]) + '</td><td>' + esc(it[1]) + '</td><td>' + it[2].map(lessonLink).join(', ') + '</td></tr>';
       }).join('') + '</table></div>' +
-      '<table><tr><th>Bài</th><th>Tên bài</th><th>Mô phỏng</th><th>Trạng thái</th></tr>' + g.lessons.map(function (l) {
+      '<table><tr><th>Bài</th><th>Tên bài</th><th>Mô phỏng</th><th>Ôn luyện</th><th>Trạng thái</th></tr>' + g.lessons.map(function (l) {
         var L = lessonById(l), total = simsOf(l).length, done = simsOf(l).filter(function (s) { return P.sims[s.id]; }).length;
-        return '<tr><td>' + CODE_OF[l] + '</td><td><a href="#/lesson/' + l + '">' + esc(L.title) + '</a></td><td>' + (total ? done + '/' + total + ' đã xem đến cuối' : 'Không có mô phỏng') + '</td><td>' + (lessonDone(l) ? '✓ Đã học xong' : '○ Chưa đánh dấu') + '</td></tr>';
+        return '<tr><td>' + CODE_OF[l] + '</td><td><a href="#/lesson/' + l + '">' + esc(L.title) + '</a></td><td>' + (total ? done + '/' + total + ' đã xem đến cuối' : 'Không có mô phỏng') + '</td><td><a href="#/lesson/' + l + '/flash">Flashcards</a> · <a href="#/lesson/' + l + '/quiz">Quiz</a></td><td>' + (lessonDone(l) ? '✓ Đã học xong' : '○ Chưa đánh dấu') + '</td></tr>';
       }).join('') + '</table>';
   }
 
@@ -2447,14 +2451,44 @@ if (typeof module !== 'undefined' && module.exports) {
     return h;
   }
 
+  /* ---------- practice scopes: mixed (all), one skill group, one lesson ---------- */
+  var ALL_SCOPE = { key: 'all', type: 'all', base: '#' };
+  function groupScope(n) { return { key: 'g' + n, type: 'group', n: +n, base: '#/group/' + n }; }
+  function lessonScope(id) { return { key: 'l' + id, type: 'lesson', id: +id, n: GROUP_OF[id], base: '#/lesson/' + id }; }
+  function inScope(items, sc) {
+    return items.filter(function (x) { return sc.type === 'all' || (sc.type === 'group' ? GROUP_OF[x.lesson] === sc.n : x.lesson === sc.id); });
+  }
+  function scopeTitle(sc) { return sc.type === 'group' ? sc.n + '. ' + GROUPS[sc.n - 1].title : 'Bài ' + CODE_OF[sc.id] + ': ' + lessonById(sc.id).title; }
+  function partTabs(sc, cur) {
+    var tabs = [['', sc.type === 'group' ? 'Bài học' : 'Nội dung bài'], ['flash', 'Flashcards (' + inScope(CARDS, sc).length + ')'], ['quiz', 'Quiz (' + inScope(QUIZ, sc).length + ')']];
+    return '<nav class="tabs" aria-label="Các phần học">' + tabs.map(function (t) {
+      return '<a href="' + sc.base + (t[0] ? '/' + t[0] : '') + '"' + (cur === t[0] ? ' aria-current="page"' : '') + '>' + t[1] + '</a>';
+    }).join('') + '</nav>';
+  }
+  function chip(href, label, on, title) { return '<a href="' + href + '"' + (on ? ' aria-current="page"' : '') + (title ? ' title="' + esc(title) + '"' : '') + '>' + esc(label) + '</a>'; }
+  /* heading of a practice page; kind is 'flash' or 'quiz' */
+  function practiceHead(sc, kind) {
+    var name = kind === 'flash' ? 'Flashcards' : 'Quiz';
+    if (sc.type === 'all') return '<h1>' + name + ' tổng hợp</h1><div class="card"><p style="margin-top:0">Gồm nội dung của tất cả các phần. Muốn ôn riêng từng phần, hãy chọn:</p><nav class="chips" aria-label="Ôn riêng từng phần">' +
+      GROUPS.map(function (g) { return chip('#/group/' + g.n + '/' + kind, g.n + '. ' + g.title); }).join('') + '</nav></div>';
+    var g = GROUPS[sc.n - 1];
+    return '<h1>' + name + ' — ' + esc(scopeTitle(sc)) + '</h1>' + partTabs(sc, kind) +
+      '<nav class="chips" aria-label="Phạm vi ôn">' + chip('#/group/' + g.n + '/' + kind, 'Cả nhóm ' + g.n, sc.type === 'group', g.title) +
+      g.lessons.map(function (l) { return chip('#/lesson/' + l + '/' + kind, 'Bài ' + CODE_OF[l], sc.id === l, lessonById(l).title); }).join('') + '</nav>';
+  }
+
   /* ---------- flashcards ---------- */
-  var FC = { list: [], i: 0, flipped: false, filter: { group: 'all', diff: 'all', mode: 'all' } };
+  var FCS = {}, FC = null;
+  function useFC(sc) {
+    if (!FCS[sc.key]) FCS[sc.key] = { scope: sc, list: [], i: 0, flipped: false, filter: { diff: 'all', mode: 'all' } };
+    FC = FCS[sc.key];
+  }
+  function resetFC() { Object.keys(FCS).forEach(function (k) { FCS[k].list = []; }); }
   function cardState(c) { return P.flash[c.id] || { r: 'new', h: [], due: 0, bm: false, wrong: 0, streak: 0 }; }
   function cardPriority(c) { var s = cardState(c); return (s.wrong * 2) + (s.r === 'forgot' ? 3 : s.r === 'unsure' ? 2 : s.r === 'new' ? 1 : 0); }
   function buildFC() {
     var f = FC.filter, now = Date.now();
-    var list = CARDS.filter(function (c) {
-      if (f.group !== 'all' && GROUP_OF[c.lesson] !== +f.group) return false;
+    var list = inScope(CARDS, FC.scope).filter(function (c) {
       if (f.diff !== 'all' && c.diff !== f.diff) return false;
       var s = cardState(c);
       if (f.mode === 'due' && !(s.due <= now && s.r !== 'new')) return false;
@@ -2474,12 +2508,12 @@ if (typeof module !== 'undefined' && module.exports) {
     P.flash[c.id] = { r: r, h: h, due: due, bm: s.bm, wrong: wrong, streak: streak };
     saveP();
   }
-  function fcView() {
+  function fcView(sc) {
+    useFC(sc);
     if (!FC.list.length) buildFC();
     var f = FC.filter;
-    var h = '<h1>Flashcards</h1><p class="muted">Lật thẻ để xem đáp án. Tự đánh giá: <b>Chưa nhớ</b> (sẽ hiện lại trong phiên này), <b>Chưa chắc</b> (ôn lại sau 1 ngày), <b>Đã nhớ</b> (khoảng cách tăng dần: 1, 2, 4, 7 ngày).</p>';
-    h += '<div class="card row"><label>Nhóm <select data-fcf="group"><option value="all">Tất cả</option>' + GROUPS.map(function (g) { return '<option value="' + g.n + '"' + (f.group === String(g.n) ? ' selected' : '') + '>' + esc(g.title) + '</option>'; }).join('') + '</select></label>' +
-      '<label>Độ khó <select data-fcf="diff">' + ['all', 'Dễ', 'Vừa', 'Khó'].map(function (v) { return '<option value="' + v + '"' + (f.diff === v ? ' selected' : '') + '>' + (v === 'all' ? 'Tất cả' : v) + '</option>'; }).join('') + '</select></label>' +
+    var h = practiceHead(sc, 'flash') + '<p class="muted">Lật thẻ để xem đáp án. Tự đánh giá: <b>Chưa nhớ</b> (sẽ hiện lại trong phiên này), <b>Chưa chắc</b> (ôn lại sau 1 ngày), <b>Đã nhớ</b> (khoảng cách tăng dần: 1, 2, 4, 7 ngày).</p>';
+    h += '<div class="card row"><label>Độ khó <select data-fcf="diff">' + ['all', 'Dễ', 'Vừa', 'Khó'].map(function (v) { return '<option value="' + v + '"' + (f.diff === v ? ' selected' : '') + '>' + (v === 'all' ? 'Tất cả' : v) + '</option>'; }).join('') + '</select></label>' +
       '<label>Chế độ <select data-fcf="mode">' + [['all', 'Tất cả'], ['due', 'Đến hạn ôn'], ['wrong', 'Thẻ đã sai / khó'], ['bm', 'Đã ghim']].map(function (v) { return '<option value="' + v[0] + '"' + (f.mode === v[0] ? ' selected' : '') + '>' + v[1] + '</option>'; }).join('') + '</select></label>' +
       '<button data-fca="apply">Áp dụng bộ lọc</button><button data-fca="shuffle">🔀 Xáo trộn</button></div>';
     if (!FC.list.length) return h + '<div class="card"><p>Không có thẻ nào khớp bộ lọc. Hãy đổi chế độ.</p></div>';
@@ -2501,29 +2535,30 @@ if (typeof module !== 'undefined' && module.exports) {
   }
 
   /* ---------- quiz ---------- */
-  var QZ = { set: [], answers: {}, submitted: false, perm: {}, mode: 'lesson', arg: '1' };
+  var QZS = {}, QZ = null;
+  function useQZ(sc) {
+    if (!QZS[sc.key]) QZS[sc.key] = { scope: sc, set: [], answers: {}, submitted: false, perm: {}, mode: sc.type === 'all' ? 'random' : 'part' };
+    QZ = QZS[sc.key];
+  }
+  function qzModes(sc) {
+    if (sc.type === 'all') return [['random', 'Ngẫu nhiên 10 câu'], ['wrong', 'Ôn câu đã sai'], ['all', 'Toàn bộ']];
+    var modes = [['part', sc.type === 'group' ? 'Toàn bộ câu của nhóm' : 'Toàn bộ câu của bài']];
+    if (sc.type === 'group') modes.push(['random', 'Ngẫu nhiên 10 câu trong nhóm']);
+    return modes.concat([['wrong', 'Ôn câu đã sai']]);
+  }
   function permFor(q) { if (!QZ.perm[q.id]) { var p = [0, 1, 2, 3]; for (var i = 3; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = p[i]; p[i] = p[j]; p[j] = t; } QZ.perm[q.id] = p; } return QZ.perm[q.id]; }
-  function pickQuiz(mode, arg) {
-    var set;
-    if (mode === 'lesson') set = QUIZ.filter(function (q) { return q.lesson === +arg; });
-    else if (mode === 'group') set = QUIZ.filter(function (q) { return GROUP_OF[q.lesson] === +arg; });
-    else if (mode === 'random') { set = QUIZ.slice().sort(function () { return Math.random() - 0.5; }).slice(0, 10); }
-    else if (mode === 'wrong') set = QUIZ.filter(function (q) { var r = P.quiz[q.id]; return r && r.n > 0 && !r.c; });
-    else set = QUIZ.slice();
-    QZ.set = set; QZ.answers = {}; QZ.submitted = false; QZ.perm = {}; QZ.mode = mode; QZ.arg = arg;
+  function pickQuiz(mode) {
+    var set = inScope(QUIZ, QZ.scope);
+    if (mode === 'random') set = set.sort(function () { return Math.random() - 0.5; }).slice(0, 10);
+    else if (mode === 'wrong') set = set.filter(function (q) { var r = P.quiz[q.id]; return r && r.n > 0 && !r.c; });
+    QZ.set = set; QZ.answers = {}; QZ.submitted = false; QZ.perm = {}; QZ.mode = mode;
   }
-  function qzArgOptions(mode, arg) {
-    var list = mode === 'group'
-      ? GROUPS.map(function (g) { return [g.n, g.title]; })
-      : ORDER.map(function (id) { return [id, CODE_OF[id] + ' ' + lessonById(id).title]; });
-    return list.map(function (o) { return '<option value="' + o[0] + '"' + (String(arg) === String(o[0]) ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('');
-  }
-  function quizView() {
-    var h = '<h1>Quiz</h1><p class="muted">Mỗi câu có 4 đáp án. Đáp án chỉ hiện sau khi bạn bấm <b>Nộp bài</b>. Thứ tự đáp án được xáo trộn.</p>';
-    h += '<div class="card row"><label>Chọn bộ câu <select data-qz="mode">' + [['lesson', 'Theo bài'], ['group', 'Theo nhóm kỹ năng'], ['random', 'Ngẫu nhiên 10 câu'], ['wrong', 'Ôn câu đã sai'], ['all', 'Toàn bộ']].map(function (m) { return '<option value="' + m[0] + '"' + (QZ.mode === m[0] ? ' selected' : '') + '>' + m[1] + '</option>'; }).join('') + '</select></label>' +
-      '<label>Giá trị <select data-qz="arg">' + qzArgOptions(QZ.mode, QZ.arg) + '</select></label>' +
+  function quizView(sc) {
+    useQZ(sc);
+    var h = practiceHead(sc, 'quiz') + '<p class="muted">Mỗi câu có 4 đáp án. Đáp án chỉ hiện sau khi bạn bấm <b>Nộp bài</b>. Thứ tự đáp án được xáo trộn.</p>';
+    h += '<div class="card row"><label>Chọn bộ câu <select data-qz="mode">' + qzModes(sc).map(function (m) { return '<option value="' + m[0] + '"' + (QZ.mode === m[0] ? ' selected' : '') + '>' + m[1] + '</option>'; }).join('') + '</select></label>' +
       '<button data-qz="start" class="primary">Bắt đầu bộ câu</button></div>';
-    if (!QZ.set.length) { pickQuiz(QZ.mode, QZ.arg); }
+    if (!QZ.set.length) { pickQuiz(QZ.mode); }
     if (!QZ.set.length) return h + '<div class="card"><p>Chưa có câu sai nào để ôn. Hãy làm một bộ quiz trước.</p></div>';
     var score = 0;
     h += '<form id="quizform">';
@@ -2660,8 +2695,8 @@ if (typeof module !== 'undefined' && module.exports) {
   function parse() {
     var h = location.hash || '#/';
     var m;
-    if ((m = h.match(/^#\/lesson\/(\d+)/))) return { r: '#/lesson', id: +m[1] };
-    if ((m = h.match(/^#\/group\/(\d)/))) return { r: '#/group', id: +m[1] };
+    if ((m = h.match(/^#\/lesson\/(\d+)(?:\/(flash|quiz))?/))) return { r: '#/lesson', id: +m[1], sub: m[2] };
+    if ((m = h.match(/^#\/group\/(\d)(?:\/(flash|quiz))?/))) return { r: '#/group', id: +m[1], sub: m[2] };
     return { r: h.split('?')[0] || '#/' };
   }
   function render_page() {
@@ -2671,11 +2706,14 @@ if (typeof module !== 'undefined' && module.exports) {
     var route = rt.r === '#/lesson' ? '#/lesson/' + rt.id : rt.r === '#/group' ? '#/group/' + rt.id : rt.r;
     buildNav(route === '#/lesson/' + rt.id ? '#/group/' + GROUP_OF[rt.id] : route);
     var html = '';
-    if (rt.r === '#/lesson') { html = lessonView(rt.id); main.innerHTML = html; mountSims(rt.id); }
+    if (rt.sub && (rt.r === '#/lesson' ? lessonById(rt.id) : GROUPS[rt.id - 1])) {
+      main.innerHTML = (rt.sub === 'flash' ? fcView : quizView)(rt.r === '#/lesson' ? lessonScope(rt.id) : groupScope(rt.id));
+    }
+    else if (rt.r === '#/lesson') { html = lessonView(rt.id); main.innerHTML = html; mountSims(rt.id); }
     else if (rt.r === '#/group') main.innerHTML = groupView(rt.id);
     else if (rt.r === '#/eval') main.innerHTML = evalView();
-    else if (rt.r === '#/flash') main.innerHTML = fcView();
-    else if (rt.r === '#/quiz') main.innerHTML = quizView();
+    else if (rt.r === '#/flash') main.innerHTML = fcView(ALL_SCOPE);
+    else if (rt.r === '#/quiz') main.innerHTML = quizView(ALL_SCOPE);
     else if (rt.r === '#/audit') main.innerHTML = auditView();
     else if (rt.r === '#/cheat') main.innerHTML = cheatView();
     else if (rt.r === '#/glossary') main.innerHTML = glossaryView('');
@@ -2684,13 +2722,12 @@ if (typeof module !== 'undefined' && module.exports) {
     else if (rt.r === '#/extra') main.innerHTML = extraView();
     else if (rt.r === '#/data') main.innerHTML = dataView();
     else main.innerHTML = dashboard();
-    if (rt.r === '#/flash') { /* keep */ }
     $('#side').classList.remove('open');
-    document.title = (rt.r === '#/lesson' ? lessonById(rt.id).title : 'Selenium Java Visual Audit Bootcamp');
+    document.title = (rt.r === '#/lesson' && lessonById(rt.id) ? lessonById(rt.id).title : 'Selenium Java Visual Audit Bootcamp');
     ROUTE = rt.r;
     try { main.focus({ preventScroll: true }); } catch (e) { }
   }
-  window.addEventListener('hashchange', function () { FC.list = []; render_page(); window.scrollTo(0, 0); });
+  window.addEventListener('hashchange', function () { resetFC(); render_page(); window.scrollTo(0, 0); });
 
   /* ---------- delegated events ---------- */
   function onClick(e) {
@@ -2722,9 +2759,9 @@ if (typeof module !== 'undefined' && module.exports) {
     }
     var qz = t.getAttribute('data-qz');
     if (qz === 'submit' || qz === 'retry' || qz === 'retake' || qz === 'start') {
-      if (qz === 'start') { var m = $('[data-qz="mode"]').value, ar = $('[data-qz="arg"]').value; pickQuiz(m, ar); }
-      else if (qz === 'retake') { pickQuiz(QZ.mode, QZ.arg); }
-      else if (qz === 'retry') { pickQuiz('wrong', ''); }
+      if (qz === 'start') { pickQuiz($('select[data-qz="mode"]').value); }
+      else if (qz === 'retake') { pickQuiz(QZ.mode); }
+      else if (qz === 'retry') { pickQuiz('wrong'); }
       else if (qz === 'submit') {
         QZ.submitted = true;
         var sc = 0;
@@ -2762,7 +2799,7 @@ if (typeof module !== 'undefined' && module.exports) {
         if (!o || o.sbvab !== 1 || typeof o.progress !== 'object') throw new Error('File không đúng định dạng tiến độ của ứng dụng này.');
         if (!window.confirm('Thay tiến độ hiện tại trên máy này bằng nội dung file "' + file.name + '"?')) return;
         P = o.progress; P.lessons = P.lessons || {}; P.sims = P.sims || {}; P.flash = P.flash || {}; P.quiz = P.quiz || {}; P.audit = P.audit || []; P.bm = P.bm || []; P.check = P.check || {}; P.evalr = P.evalr || {};
-        saveP(); FC.list = []; render_page();
+        saveP(); resetFC(); render_page();
         var msg = $('#syncmsg'); if (msg) msg.textContent = 'Đã nhập tiến độ từ file.';
       } catch (x) { window.alert('Không nhập được: ' + x.message); }
     };
@@ -2785,7 +2822,7 @@ if (typeof module !== 'undefined' && module.exports) {
         var o = JSON.parse($('#jsonbox').value);
         if (!o || o.sbvab !== 1 || typeof o.progress !== 'object') throw new Error('Định dạng không đúng (cần {sbvab:1, progress:{...}}).');
         P = o.progress; P.lessons = P.lessons || {}; P.sims = P.sims || {}; P.flash = P.flash || {}; P.quiz = P.quiz || {}; P.audit = P.audit || []; P.bm = P.bm || []; P.check = P.check || {}; P.evalr = P.evalr || {};
-        saveP(); FC.list = []; if (msg) msg.textContent = 'Đã nhập tiến độ thành công.'; render_page();
+        saveP(); resetFC(); if (msg) msg.textContent = 'Đã nhập tiến độ thành công.'; render_page();
       } catch (x) { if (msg) msg.textContent = 'Lỗi nhập: ' + x.message; }
     } else if (dt === 'download') {
       var d = new Date(), pad = function (n) { return ('0' + n).slice(-2); };
@@ -2806,7 +2843,7 @@ if (typeof module !== 'undefined' && module.exports) {
       if (window.confirm('Xóa toàn bộ tiến độ trên trình duyệt này? Thao tác không thể hoàn tác.')) {
         if (window.prompt('Gõ RESET (chữ hoa) để xác nhận:') === 'RESET') {
           P = { lessons: {}, sims: {}, flash: {}, quiz: {}, audit: [], bm: [], check: {}, last: null, quizSessions: [], evalr: {} };
-          saveP(); FC.list = []; render_page();
+          saveP(); resetFC(); render_page();
         }
       }
     }
@@ -2821,7 +2858,6 @@ if (typeof module !== 'undefined' && module.exports) {
     if (t.id === 'importfile') { handleImportFile(t.files && t.files[0]); t.value = ''; return; }
     if (t.matches('[data-check]')) { P.check[t.getAttribute('data-check')] = t.checked; saveP(); return; }
     if (t.matches('[data-au="mode"]')) return;
-    if (t.matches('[data-qz="mode"]')) { $('[data-qz="arg"]').innerHTML = qzArgOptions(t.value, ''); return; }
     if (t.matches('[data-eval]')) { P.evalr[t.getAttribute('data-eval')] = +t.value; saveP(); return render_page(); }
     if (t.matches('[data-au="count"]')) { AU.sessionCount = +t.value; return render_page(); }
     if (t.matches('[data-au="cat"]')) { AU.cat = t.value; return render_page(); }
