@@ -13,7 +13,7 @@
   var P = loadP();
   P.lessons = P.lessons || {}; P.sims = P.sims || {}; P.flash = P.flash || {}; P.quiz = P.quiz || {};
   P.audit = P.audit || []; P.bm = P.bm || []; P.check = P.check || {}; P.last = P.last || null;
-  P.quizSessions = P.quizSessions || []; P.evalr = P.evalr || {};
+  P.quizSessions = P.quizSessions || []; P.evalr = P.evalr || {}; P.final = P.final || {};
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function $(sel, root) { return (root || document).querySelector(sel); }
@@ -24,7 +24,7 @@
   /* ---------- sidebar ---------- */
   function buildNav(route) {
     var learn = [['#/', 'Dashboard', '⌂']].concat(GROUPS.map(function (g) { return ['#/group/' + g.n, g.title, g.n]; }));
-    var review = [['#/eval', 'Đánh giá phỏng vấn', '★'], ['#/flash', 'Flashcards', '▤'], ['#/quiz', 'Quiz', '?'], ['#/audit', 'Mock Audit', '🎙'], ['#/cheat', 'Cheat Sheet', '⇄'], ['#/glossary', 'Glossary', 'A'], ['#/weak', 'Weak Points', '!']];
+    var review = [['#/eval', 'Đánh giá phỏng vấn', '★'], ['#/flash', 'Flashcards', '▤'], ['#/quiz', 'Quiz', '?'], ['#/audit', 'Mock Audit', '🎙'], ['#/final', 'Final Test', '🏁'], ['#/cheat', 'Cheat Sheet', '⇄'], ['#/glossary', 'Glossary', 'A'], ['#/weak', 'Weak Points', '!']];
     var other = [['#/refs', 'References', '§'], ['#/extra', 'Kiến thức bổ sung', '+'], ['#/data', 'Dữ liệu & Cài đặt', '⚙']];
     var html = '<div class="brand">Selenium Java Visual Audit Bootcamp<small>Học offline · Mô phỏng, không chạy Selenium thật</small></div>';
     [['Học theo nhóm kỹ năng', learn], ['Ôn tập', review], ['Khác', other]].forEach(function (grp) {
@@ -456,6 +456,61 @@
     return h;
   }
 
+  /* ---------- final test ---------- */
+  var FT = { id: 0, answers: {}, submitted: false, perm: {} };
+  function finalTest(id) { return FINAL_TESTS.filter(function (t) { return t.id === +id; })[0]; }
+  function finalPermFor(q) {
+    if (!FT.perm[q.id]) { var p = [0, 1, 2, 3]; for (var i = 3; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = p[i]; p[i] = p[j]; p[j] = t; } FT.perm[q.id] = p; }
+    return FT.perm[q.id];
+  }
+  function finalScore(T) { return T.qs.filter(function (q) { return FT.answers[q.id] === q.ans; }).length; }
+  function finalView(id) {
+    if (!id) {
+      var h = '<h1>Final Test</h1><p class="muted">10 đề tổng hợp, mỗi đề 10 câu có 4 đáp án và gồm đủ mọi chủ đề (mỗi chủ đề một câu). Nội dung lấy từ mục tiêu và lỗi thường gặp của 47 bài, và bám tỷ trọng của bảng Đánh giá phỏng vấn. Đáp án chỉ hiện sau khi bạn bấm <b>Nộp bài</b>. Điểm tốt nhất được lưu trên trình duyệt này.</p>';
+      h += '<div class="grid2">' + FINAL_TESTS.map(function (t) {
+        var r = P.final[t.id];
+        return '<div class="card"><h3 style="margin-top:0">' + esc(t.title) + '</h3><p class="muted" style="font-size:.9rem">' + esc(t.focus) + ' · ' + t.qs.length + ' câu</p>' +
+          '<p>' + (r ? '<span class="pill green">Tốt nhất: ' + r.best + '%</span> <span class="pill">Đã làm ' + r.tries + ' lần · gần nhất ' + r.last + '%</span>' : '<span class="pill gray">Chưa làm</span>') + '</p>' +
+          '<a class="pill blue" href="#/final/' + t.id + '" style="text-decoration:none">' + (r ? 'Làm lại đề này →' : 'Bắt đầu đề này →') + '</a></div>';
+      }).join('') + '</div>';
+      return h;
+    }
+    var T = finalTest(id);
+    if (!T) return '<h1>Không tìm thấy đề</h1><p><a href="#/final">← Về danh sách Final Test</a></p>';
+    if (FT.id !== T.id) FT = { id: T.id, answers: {}, submitted: false, perm: {} };
+    var sc = FT.submitted ? finalScore(T) : 0;
+    var unanswered = T.qs.filter(function (q) { return FT.answers[q.id] === undefined; }).length;
+    var out = '<p><a href="#/final">← Danh sách Final Test</a></p><h1>' + esc(T.title) + '</h1><p class="muted">' + esc(T.focus) + ' · ' + T.qs.length + ' câu. Trả lời hết rồi bấm <b>Nộp bài</b>.</p>';
+    out += '<form id="finalform">';
+    T.qs.forEach(function (q, qi) {
+      var perm = finalPermFor(q), sel = FT.answers[q.id];
+      out += '<div class="card"><h3 style="margin-top:0">Câu ' + (qi + 1) + '. ' + esc(q.q) + '</h3><p class="muted" style="font-size:.85rem">Bài ' + CODE_OF[q.lesson] + ' · ' + esc(lessonById(q.lesson).title) + '</p>';
+      perm.forEach(function (oi, di) {
+        var cls = '';
+        if (FT.submitted) cls = oi === q.ans ? ' right' : (sel === oi ? ' wrong' : '');
+        out += '<label class="opt' + cls + '"><input type="radio" name="ft' + q.id + '" value="' + oi + '" data-ft="pick" data-q="' + q.id + '"' + (sel === oi ? ' checked' : '') + (FT.submitted ? ' disabled' : '') + '> <span><b>' + String.fromCharCode(65 + di) + '.</b> ' + esc(q.opts[oi]) + '</span></label>';
+      });
+      if (FT.submitted) {
+        out += '<div class="explainq"><p><b>' + (sel === undefined ? '— Chưa chọn (tính là sai)' : sel === q.ans ? '✓ Đúng' : '✗ Sai') + '.</b> Đáp án đúng: <b>' + esc(q.opts[q.ans]) + '</b></p><p>' + esc(q.exp) + '</p></div>';
+      }
+      out += '</div>';
+    });
+    out += '</form><div class="row">';
+    if (FT.submitted) {
+      out += '<span class="pill blue">Điểm: ' + sc + ' / ' + T.qs.length + ' (' + pct(sc, T.qs.length) + '%)</span><button data-ft="retake">Làm lại đề này</button><a class="pill" href="#/final" style="text-decoration:none">Chọn đề khác</a>';
+    } else {
+      out += '<button class="primary" data-ft="submit">Nộp bài</button>' + (unanswered ? '<span class="muted">Còn ' + unanswered + ' câu chưa chọn (sẽ tính là sai).</span>' : '');
+    }
+    return out + '</div>';
+  }
+  function submitFinal() {
+    var T = finalTest(FT.id); if (!T || FT.submitted) return;
+    FT.submitted = true;
+    var sc = finalScore(T), p = pct(sc, T.qs.length), r = P.final[T.id] || { best: 0, tries: 0 };
+    P.final[T.id] = { best: Math.max(r.best, p), tries: r.tries + 1, last: p, t: Date.now() };
+    saveP();
+  }
+
   /* ---------- mock audit ---------- */
   var AU = { list: [], i: 0, revealed: false, typed: '', self: null, timerOn: false, mins: 2, left: 0, sessionCount: 10, cat: 'all', lesson: 'all', started: false, interval: null, done: 0 };
   function auditBank() {
@@ -571,6 +626,7 @@
     var m;
     if ((m = h.match(/^#\/lesson\/(\d+)/))) return { r: '#/lesson', id: +m[1] };
     if ((m = h.match(/^#\/group\/(\d)/))) return { r: '#/group', id: +m[1] };
+    if ((m = h.match(/^#\/final\/(\d+)/))) return { r: '#/final', id: +m[1] };
     return { r: h.split('?')[0] || '#/' };
   }
   function render_page() {
@@ -586,6 +642,7 @@
     else if (rt.r === '#/flash') main.innerHTML = fcView();
     else if (rt.r === '#/quiz') main.innerHTML = quizView();
     else if (rt.r === '#/audit') main.innerHTML = auditView();
+    else if (rt.r === '#/final') main.innerHTML = finalView(rt.id);
     else if (rt.r === '#/cheat') main.innerHTML = cheatView();
     else if (rt.r === '#/glossary') main.innerHTML = glossaryView('');
     else if (rt.r === '#/weak') main.innerHTML = weakView();
@@ -629,6 +686,12 @@
       else if (fca === 'rate' && card) { rateCard(card, t.getAttribute('data-r')); FC.i = Math.min(FC.list.length - 1, FC.i + 1); FC.flipped = false; }
       return render_page();
     }
+    var ft = t.getAttribute('data-ft');
+    if (ft) {
+      if (ft === 'submit') submitFinal();
+      else if (ft === 'retake') FT = { id: FT.id, answers: {}, submitted: false, perm: {} };
+      return render_page();
+    }
     var qz = t.getAttribute('data-qz');
     if (qz === 'submit' || qz === 'retry' || qz === 'retake' || qz === 'start') {
       if (qz === 'start') { var m = $('[data-qz="mode"]').value, ar = $('[data-qz="arg"]').value; pickQuiz(m, ar); }
@@ -670,7 +733,7 @@
         var o = JSON.parse(reader.result);
         if (!o || o.sbvab !== 1 || typeof o.progress !== 'object') throw new Error('File không đúng định dạng tiến độ của ứng dụng này.');
         if (!window.confirm('Thay tiến độ hiện tại trên máy này bằng nội dung file "' + file.name + '"?')) return;
-        P = o.progress; P.lessons = P.lessons || {}; P.sims = P.sims || {}; P.flash = P.flash || {}; P.quiz = P.quiz || {}; P.audit = P.audit || []; P.bm = P.bm || []; P.check = P.check || {}; P.evalr = P.evalr || {};
+        P = o.progress; P.lessons = P.lessons || {}; P.sims = P.sims || {}; P.flash = P.flash || {}; P.quiz = P.quiz || {}; P.audit = P.audit || []; P.bm = P.bm || []; P.check = P.check || {}; P.evalr = P.evalr || {}; P.final = P.final || {};
         saveP(); FC.list = []; render_page();
         var msg = $('#syncmsg'); if (msg) msg.textContent = 'Đã nhập tiến độ từ file.';
       } catch (x) { window.alert('Không nhập được: ' + x.message); }
@@ -693,7 +756,7 @@
       try {
         var o = JSON.parse($('#jsonbox').value);
         if (!o || o.sbvab !== 1 || typeof o.progress !== 'object') throw new Error('Định dạng không đúng (cần {sbvab:1, progress:{...}}).');
-        P = o.progress; P.lessons = P.lessons || {}; P.sims = P.sims || {}; P.flash = P.flash || {}; P.quiz = P.quiz || {}; P.audit = P.audit || []; P.bm = P.bm || []; P.check = P.check || {}; P.evalr = P.evalr || {};
+        P = o.progress; P.lessons = P.lessons || {}; P.sims = P.sims || {}; P.flash = P.flash || {}; P.quiz = P.quiz || {}; P.audit = P.audit || []; P.bm = P.bm || []; P.check = P.check || {}; P.evalr = P.evalr || {}; P.final = P.final || {};
         saveP(); FC.list = []; if (msg) msg.textContent = 'Đã nhập tiến độ thành công.'; render_page();
       } catch (x) { if (msg) msg.textContent = 'Lỗi nhập: ' + x.message; }
     } else if (dt === 'download') {
@@ -714,7 +777,7 @@
     } else if (dt === 'reset') {
       if (window.confirm('Xóa toàn bộ tiến độ trên trình duyệt này? Thao tác không thể hoàn tác.')) {
         if (window.prompt('Gõ RESET (chữ hoa) để xác nhận:') === 'RESET') {
-          P = { lessons: {}, sims: {}, flash: {}, quiz: {}, audit: [], bm: [], check: {}, last: null, quizSessions: [], evalr: {} };
+          P = { lessons: {}, sims: {}, flash: {}, quiz: {}, audit: [], bm: [], check: {}, last: null, quizSessions: [], evalr: {}, final: {} };
           saveP(); FC.list = []; render_page();
         }
       }
@@ -727,6 +790,7 @@
     if (t.matches('input[data-act="pred"]')) { var c2 = CTL[t.getAttribute('data-sim')]; if (c2) { c2.pred = +t.getAttribute('data-i'); } return; }
     if (t.matches('[data-fcf]')) { FC.filter[t.getAttribute('data-fcf')] = t.value; FC.list = []; return render_page(); }
     if (t.matches('[data-qz="pick"]')) { QZ.answers[t.getAttribute('data-q')] = +t.value; return; }
+    if (t.matches('[data-ft="pick"]')) { FT.answers[t.getAttribute('data-q')] = +t.value; return; }
     if (t.id === 'importfile') { handleImportFile(t.files && t.files[0]); t.value = ''; return; }
     if (t.matches('[data-check]')) { P.check[t.getAttribute('data-check')] = t.checked; saveP(); return; }
     if (t.matches('[data-au="mode"]')) return;

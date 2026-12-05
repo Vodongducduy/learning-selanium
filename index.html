@@ -2033,6 +2033,134 @@ GLOSSARY.push(
   ['LLM', 'Mô hình ngôn ngữ lớn', 43], ['Hallucination', 'AI tạo nội dung nghe hợp lý nhưng sai', 43], ['Triage', 'Phân loại, ưu tiên defect', 44], ['Merge conflict', 'Git không tự gộp được thay đổi', 46], ['STAR', 'Situation, Task, Action, Result', 47]
 );
 
+/* ===== FINAL TEST — 10 đề luyện tập, mỗi đề 10 câu (4 đáp án). Nội dung bám mục tiêu và lỗi thường gặp của từng bài (LESSONS). ans = chỉ số đáp án đúng (0-3). Đề 10 là đề tổng hợp theo tỷ trọng Đánh giá phỏng vấn. ===== */
+var FINAL_BANK = [
+{ id: 1, title: 'Đề 1 — Selenium, WebDriver và Locator', focus: 'Web Automation (bài 1–6)', qs: [
+  { id: 'F1-1', lesson: 1, q: 'Selenium trong dự án Java là gì?', opts: ['Một trình duyệt web chạy độc lập', 'Bộ thư viện để điều khiển trình duyệt qua WebDriver', 'Một file báo cáo kết quả test', 'Một server lưu dữ liệu test'], ans: 1, exp: 'Selenium là thư viện/bộ công cụ. Trình duyệt là phần mềm khác và cần driver tương ứng.' },
+  { id: 'F1-2', lesson: 1, q: 'Vai trò của ChromeDriver trong luồng lệnh là gì?', opts: ['Thay thế Java compiler', 'Giao diện người dùng của Chrome', 'Thư viện assert của TestNG', 'Trung gian nhận lệnh WebDriver và thực hiện trên Chrome'], ans: 3, exp: 'ChromeDriver nhận lệnh từ Java và thực hiện chúng trên Chrome, rồi trả kết quả về.' },
+  { id: 'F1-3', lesson: 1, q: 'Cách nào đảm bảo trình duyệt luôn được đóng dù test fail?', opts: ['Gọi driver.quit() trong finally hoặc @AfterMethod/@AfterClass', 'Gọi Thread.sleep thật lâu rồi để máy tự đóng', 'Chỉ gọi driver.get() ở lần cuối', 'Bỏ qua, JVM sẽ tự đóng Chrome'], ans: 0, exp: 'Dọn dẹp phải nằm trong khối luôn chạy, để session không bị treo khi test lỗi giữa chừng.' },
+  { id: 'F1-4', lesson: 2, q: 'Phân biệt close() và quit() là gì?', opts: ['close() đóng toàn bộ session, quit() chỉ đóng một tab', 'Hai lệnh giống hệt nhau', 'close() đóng cửa sổ hiện tại; quit() đóng toàn bộ session và driver', 'quit() chỉ dùng cho Firefox'], ans: 2, exp: 'close() chỉ đóng cửa sổ hiện tại. quit() kết thúc toàn bộ phiên làm việc với driver.' },
+  { id: 'F1-5', lesson: 2, q: 'Sau driver.navigate().back(), cách chờ trang cũ tải xong đúng nhất?', opts: ['Thread.sleep(5000)', 'Chờ một điều kiện cụ thể bằng WebDriverWait', 'Gọi back() thêm một lần nữa', 'Gọi quit() rồi mở lại trình duyệt'], ans: 1, exp: 'Thread.sleep là chờ cố định, dễ chậm hoặc flaky. Chờ theo điều kiện thực tế là cách đúng.' },
+  { id: 'F1-6', lesson: 3, q: 'Locator nào kém ổn định nhất khi viết automation?', opts: ['data-testid do dev đặt', 'id tĩnh có nghĩa', 'name của ô nhập', 'id động như "input_8fd2a" đổi mỗi lần tải trang'], ans: 3, exp: 'id động thay đổi theo mỗi lần render nên locator sẽ hỏng. Nên chọn thuộc tính có nghĩa và ổn định.' },
+  { id: 'F1-7', lesson: 3, q: 'Trang có nhiều nút cùng class "btn-primary". Dùng By.className("btn-primary") để tìm nút "Lưu" có vấn đề gì?', opts: ['Có thể khớp nhiều phần tử và lấy nhầm nút', 'By.className không tồn tại', 'Luôn trả về đúng nút "Lưu" vì là phần tử đầu tiên', 'Sẽ gây lỗi biên dịch'], ans: 0, exp: 'findElement lấy phần tử đầu tiên khớp. Khi class không duy nhất, nên kết hợp thêm tag hoặc thuộc tính.' },
+  { id: 'F1-8', lesson: 4, q: 'XPath nào ổn định hơn cho nút "Đăng nhập"?', opts: ['/html/body/div[2]/div[1]/form/button', '//div[5]/span[3]/button', '//button[normalize-space()="Đăng nhập"]', '//*[@id="root"]/div[1]/div[2]/div[1]/button[1]'], ans: 2, exp: 'XPath relative, dựa trên nội dung đã chuẩn hóa khoảng trắng, không phụ thuộc vị trí trong cây DOM.' },
+  { id: 'F1-9', lesson: 5, q: 'Trong CSS selector, "#" và "." khác nhau thế nào?', opts: ['# là id (duy nhất), . là class (có thể nhiều phần tử)', '# là class, . là id', 'Hai ký hiệu giống hệt nhau', '# dùng cho thẻ HTML, . dùng cho thuộc tính'], ans: 0, exp: '#login khớp phần tử có id="login". .btn khớp mọi phần tử có class="btn".' },
+  { id: 'F1-10', lesson: 6, q: 'findElements không tìm thấy phần tử nào sẽ làm gì?', opts: ['Ném NoSuchElementException', 'Ném TimeoutException', 'Trả về danh sách rỗng', 'Trả về null'], ans: 2, exp: 'findElements trả về list rỗng. findElement mới ném NoSuchElementException khi không thấy.' }
+] },
+{ id: 2, title: 'Đề 2 — Wait, điều hướng và exception', focus: 'Web Automation (bài 2, 7–10, 16)', qs: [
+  { id: 'F2-1', lesson: 8, q: 'Implicit wait hoạt động thế nào?', opts: ['Luôn chờ đúng số giây đã cấu hình', 'Là thời gian tối đa để tìm phần tử; nếu tìm thấy sớm thì trả về ngay', 'Chỉ áp dụng cho alert', 'Chờ từng điều kiện riêng cho từng phần tử'], ans: 1, exp: 'Implicit wait là ngưỡng tối đa khi tìm phần tử, không phải thời gian cố định phải chờ đủ.' },
+  { id: 'F2-2', lesson: 8, q: 'Rủi ro lớn nhất khi trộn implicit wait và WebDriverWait là gì?', opts: ['Thời gian chờ trở nên khó đoán', 'Không thể dùng assert', 'Trình duyệt tự đóng', 'Locator bị đổi sang XPath'], ans: 0, exp: 'Hai cơ chế chờ cộng lại làm thời gian chờ khó dự đoán. Nên chọn một và dùng nhất quán.' },
+  { id: 'F2-3', lesson: 9, q: 'ExpectedConditions.elementToBeClickable có đảm bảo phần tử không bị che không?', opts: ['Có, luôn luôn', 'Không; click vẫn có thể ném ElementClickInterceptedException', 'Có, nhưng chỉ trên Firefox', 'Không, vì điều kiện này không tồn tại'], ans: 1, exp: 'Điều kiện này không kiểm tra lớp phủ. Một phần tử có thể clickable nhưng vẫn bị phần tử khác che.' },
+  { id: 'F2-4', lesson: 9, q: 'Presence và visibility khác nhau thế nào?', opts: ['Hai khái niệm giống nhau', 'Presence là phần tử có trong DOM; visibility là phần tử hiển thị', 'Presence chỉ dùng cho iframe', 'Visibility chỉ dùng cho alert'], ans: 1, exp: 'Một phần tử có thể đã có trong DOM nhưng đang ẩn (display: none), nên presence không đồng nghĩa với hiển thị.' },
+  { id: 'F2-5', lesson: 9, q: 'Vì sao explicit wait tốt hơn Thread.sleep(5000)?', opts: ['Dừng ngay khi điều kiện đúng; sleep luôn chờ đủ thời gian cố định, làm test chậm', 'Sleep không chạy được trong Java', 'Explicit wait không cần điều kiện', 'Sleep tự động chụp màn hình'], ans: 0, exp: 'Chờ theo điều kiện vừa nhanh vừa ổn định. Sleep cố định làm test chậm và dễ flaky.' },
+  { id: 'F2-6', lesson: 10, q: 'Trong FluentWait, ignoring(...) dùng để làm gì?', opts: ['Tắt hoàn toàn cơ chế chờ', 'Khai báo các exception được bỏ qua trong lúc chờ', 'Đặt thời gian chờ tối đa', 'Đổi chu kỳ polling'], ans: 1, exp: 'Ignoring liệt kê các exception tạm thời được bỏ qua trong vòng chờ. Không nên ignore quá rộng.' },
+  { id: 'F2-7', lesson: 10, q: 'Quan hệ giữa WebDriverWait và FluentWait là gì?', opts: ['Hai lớp không liên quan', 'WebDriverWait là lớp mở rộng của FluentWait', 'FluentWait là lớp mở rộng của WebDriverWait', 'Chỉ có FluentWait tồn tại trong Selenium 4'], ans: 1, exp: 'WebDriverWait kế thừa FluentWait và có cấu hình sẵn cho việc chờ phần tử.' },
+  { id: 'F2-8', lesson: 16, q: 'Sự khác nhau giữa TimeoutException và NoSuchElementException là gì?', opts: ['Hai exception giống nhau', 'TimeoutException là hết thời gian chờ điều kiện; NoSuchElement là không tìm thấy phần tử', 'NoSuchElement chỉ xảy ra với alert', 'TimeoutException xảy ra khi mở đúng trang'], ans: 1, exp: 'Timeout là điều kiện chờ không thành đúng trong thời gian cho phép. Không tìm thấy phần tử là lỗi khác.' },
+  { id: 'F2-9', lesson: 16, q: 'Khi gặp StaleElementReferenceException, cách xử lý đúng là gì?', opts: ['Thêm Thread.sleep rồi dùng lại tham chiếu cũ', 'Tìm lại phần tử sau khi DOM thay đổi', 'Bắt exception rồi bỏ qua', 'Gọi quit() và chạy lại từ đầu'], ans: 1, exp: 'Tham chiếu cũ không còn hợp lệ khi DOM được render lại. Cần tìm lại phần tử, không dùng sleep để né lỗi.' },
+  { id: 'F2-10', lesson: 7, q: 'Để đọc giá trị đã nhập trong ô input, nên dùng cách nào?', opts: ['getText()', 'getAttribute("value") hoặc getDomProperty("value")', 'isDisplayed()', 'click() rồi đọc tiêu đề'], ans: 1, exp: 'getText thường trả về rỗng với input. Giá trị nằm ở thuộc tính value.' }
+] },
+{ id: 3, title: 'Đề 3 — Form, alert, frame, window và Actions', focus: 'Web Automation (bài 7, 11–15)', qs: [
+  { id: 'F3-1', lesson: 11, q: 'Cần chọn checkbox nếu chưa tích. Cách an toàn nhất là gì?', opts: ['Click luôn', 'Kiểm tra isSelected() trước rồi mới click', 'Dùng Select.selectByVisibleText', 'Gọi sendKeys(" ")'], ans: 1, exp: 'Click khi checkbox đã tích sẽ làm nó bỏ tích. Kiểm tra trạng thái trước là cách đúng.' },
+  { id: 'F3-2', lesson: 11, q: 'Các radio button có cùng thuộc tính name. Điều gì xảy ra khi chọn nhiều radio?', opts: ['Được chọn nhiều radio cùng lúc', 'Chỉ một radio được chọn trong nhóm', 'Ném exception', 'Chỉ radio đầu tiên được chọn, các cái sau bị bỏ qua'], ans: 1, exp: 'Radio cùng name thuộc một nhóm và chỉ có một lựa chọn duy nhất.' },
+  { id: 'F3-3', lesson: 11, q: 'Dropdown tùy biến (không phải thẻ select) nên xử lý thế nào?', opts: ['Dùng Select class', 'Click mở dropdown rồi click vào option', 'Dùng isSelected()', 'Gọi selectByIndex'], ans: 1, exp: 'Class Select chỉ dùng cho thẻ select native. Dropdown tùy biến là các phần tử thường, phải mở rồi click.' },
+  { id: 'F3-4', lesson: 12, q: 'Alert.accept() và Alert.dismiss() khác nhau thế nào?', opts: ['Accept nhấn Hủy; dismiss nhấn OK', 'Accept nhấn OK; dismiss nhấn Hủy', 'Cả hai đều đóng tab', 'Cả hai đều chỉ dùng cho prompt'], ans: 1, exp: 'Accept tương ứng nút OK, dismiss tương ứng nút Hủy hoặc đóng. Cần đọc kỹ yêu cầu để chọn đúng.' },
+  { id: 'F3-5', lesson: 12, q: 'Gặp NoAlertPresentException khi xử lý alert. Cách phòng tránh tốt nhất là gì?', opts: ['Thêm Thread.sleep trước mỗi thao tác', 'Chờ alert xuất hiện bằng ExpectedConditions.alertIsPresent()', 'Tắt hết alert trong trình duyệt', 'Bỏ qua exception'], ans: 1, exp: 'Alert có thể chưa xuất hiện khi code chạy tới. Chờ đúng điều kiện là cách ổn định.' },
+  { id: 'F3-6', lesson: 13, q: 'Để điều khiển phần tử trong iframe rồi quay về trang chính, dùng gì?', opts: ['switchTo().frame(...) để vào; switchTo().defaultContent() để về trang chính', 'switchTo().window(...) để vào; quit() để về', 'Không cần chuyển, Selenium tự tìm trong frame', 'navigate().to("main") để về'], ans: 0, exp: 'Muốn thao tác trong frame phải chuyển vào frame đó. Gọi defaultContent() để trở lại document gốc.' },
+  { id: 'F3-7', lesson: 13, q: 'Trong frame lồng nhau, parentFrame() làm gì?', opts: ['Đưa về trang gốc luôn', 'Lên một cấp frame cha', 'Xóa frame', 'Chuyển sang tab mới'], ans: 1, exp: 'parentFrame() đưa focus lên một cấp. defaultContent() đưa về trang gốc.' },
+  { id: 'F3-8', lesson: 14, q: 'Sau khi click mở tab mới, cách tìm tab đó một cách đáng tin cậy là gì?', opts: ['Giả định handle thứ hai luôn là tab mới', 'Đợi số window handle tăng lên, rồi so với handle ban đầu', 'Đọc tiêu đề trang bằng sleep', 'Dùng driver.get() với URL của tab mới'], ans: 1, exp: 'Thứ tự handle không được đảm bảo. Cần so sánh tập handle trước và sau khi mở tab.' },
+  { id: 'F3-9', lesson: 14, q: 'Sau khi đóng tab hiện tại, bước tiếp theo đúng là gì?', opts: ['Tiếp tục thao tác ngay, driver vẫn ở tab cũ', 'Chuyển về handle còn mở trước khi thao tác tiếp', 'Gọi quit()', 'Gọi refresh()'], ans: 1, exp: 'Driver vẫn trỏ tới tab vừa đóng. Phải switch sang một handle còn mở.' },
+  { id: 'F3-10', lesson: 15, q: 'Trong Actions class, điều gì xảy ra nếu quên perform()?', opts: ['Chuỗi hành động không được thực thi', 'Trình duyệt tự đóng', 'Ném TimeoutException ngay', 'Hành động được thực thi hai lần'], ans: 0, exp: 'Actions chỉ xây dựng chuỗi hành động. build() và perform() mới thực hiện chúng.' }
+] },
+{ id: 4, title: 'Đề 4 — TestNG', focus: 'Unit Test - TestNG (bài 17, 18, 20, 24–26)', qs: [
+  { id: 'F4-1', lesson: 17, q: 'Khác nhau giữa @BeforeTest và @BeforeMethod là gì?', opts: ['Hai annotation giống nhau', '@BeforeTest chạy một lần cho một thẻ <test>; @BeforeMethod chạy trước mỗi @Test', '@BeforeMethod chạy một lần cho cả suite', '@BeforeTest chạy sau mỗi @Test'], ans: 1, exp: '@BeforeTest gắn với thẻ <test> trong testng.xml. @BeforeMethod chạy trước từng method test.' },
+  { id: 'F4-2', lesson: 17, q: 'Vì sao các @Test nên độc lập với nhau?', opts: ['Vì TestNG không cho phép nhiều @Test', 'Vì không nên dựa vào thứ tự chạy giữa các test; mỗi test phải tự chuẩn bị dữ liệu', 'Vì Java không hỗ trợ thứ tự', 'Vì @Test chỉ chạy được một lần'], ans: 1, exp: 'Test phụ thuộc thứ tự sẽ fail bất ngờ khi chạy riêng lẻ hoặc song song.' },
+  { id: 'F4-3', lesson: 18, q: 'Soft assert không báo lỗi nếu thiếu lệnh nào ở cuối?', opts: ['assertEquals', 'assertTrue', 'assertAll()', 'fail()'], ans: 2, exp: 'SoftAssert chỉ gom lỗi. Phải gọi assertAll() để các lỗi được báo ra.' },
+  { id: 'F4-4', lesson: 18, q: 'Trong TestNG, thứ tự tham số của assertEquals là gì?', opts: ['expected trước, actual sau', 'actual trước, expected sau', 'Thứ tự không quan trọng', 'Chỉ nhận hai tham số kiểu String'], ans: 1, exp: 'TestNG dùng assertEquals(actual, expected). Đảo thứ tự vẫn chạy nhưng thông báo lỗi sẽ gây hiểu nhầm.' },
+  { id: 'F4-5', lesson: 20, q: 'Method @DataProvider phải trả về kiểu dữ liệu nào?', opts: ['String', 'Object[][]', 'WebDriver', 'void'], ans: 1, exp: 'Mỗi hàng là một bộ tham số; cần trả về Object[][] để TestNG truyền từng hàng vào test.' },
+  { id: 'F4-6', lesson: 24, q: 'Khi lọc group trong testng.xml, @BeforeMethod/@AfterMethod có thể không chạy và làm driver bị null. Cách sửa là gì?', opts: ['Đổi tên group', 'Thêm alwaysRun = true vào @BeforeMethod/@AfterMethod', 'Xóa @AfterMethod', 'Đặt driver là static'], ans: 1, exp: 'alwaysRun = true đảm bảo hàm setup và dọn dẹp chạy dù test có thuộc group được chọn hay không.' },
+  { id: 'F4-7', lesson: 24, q: 'Tên tham số trong testng.xml và trong @Parameters cần thế nào?', opts: ['Chỉ cần gần giống nhau', 'Phải khớp chính xác', 'Phải viết hoa toàn bộ', 'Không liên quan'], ans: 1, exp: 'Tên không khớp làm TestNG không truyền được giá trị. Đây là lỗi thường gặp.' },
+  { id: 'F4-8', lesson: 25, q: 'Để kiểm tra code có ném đúng exception, nên khai báo gì?', opts: ['@Test(expectedExceptions = Exception.class)', '@Test(expectedExceptions = ArithmeticException.class)', '@Test(timeOut = 2000)', '@Retry(count = 3)'], ans: 1, exp: 'Khai báo loại cụ thể để không pass nhầm trước các exception khác.' },
+  { id: 'F4-9', lesson: 25, q: 'Đơn vị của timeOut trong @Test là gì?', opts: ['Giây', 'Phút', 'Mili giây', 'Micro giây'], ans: 2, exp: '@Test(timeOut = 2000) nghĩa là giới hạn 2000 mili giây, tức 2 giây.' },
+  { id: 'F4-10', lesson: 26, q: 'Chạy song song nhiều test với Selenium, nên lưu WebDriver như thế nào?', opts: ['static WebDriver dùng chung', 'Một biến cục bộ trong main', 'ThreadLocal<WebDriver> để mỗi luồng có driver riêng', 'Một file txt chứa đường dẫn driver'], ans: 2, exp: 'static dùng chung sẽ làm các luồng giẫm lên nhau. ThreadLocal tách driver theo từng luồng.' }
+] },
+{ id: 5, title: 'Đề 5 — Java, OOP và Page Object Model', focus: 'Software Technology & Design (bài 19, 21–23)', qs: [
+  { id: 'F5-1', lesson: 21, q: 'Vì sao so sánh String bằng == là sai trong nhiều trường hợp?', opts: ['== không hợp lệ với String', '== so sánh tham chiếu; nên dùng equals() để so sánh nội dung', '== luôn trả về true', 'String không có nội dung'], ans: 1, exp: 'Với kiểu tham chiếu, == kiểm tra cùng một object. equals() so sánh nội dung chuỗi.' },
+  { id: 'F5-2', lesson: 21, q: 'Mảng users có 3 phần tử. users[3] sẽ gây lỗi gì?', opts: ['NullPointerException', 'NumberFormatException', 'IllegalStateException', 'ArrayIndexOutOfBoundsException'], ans: 3, exp: 'Chỉ số hợp lệ chạy từ 0 đến length - 1. Vượt quá sẽ ném ArrayIndexOutOfBoundsException.' },
+  { id: 'F5-3', lesson: 21, q: 'Gọi method trên một biến chưa khởi tạo (null) sẽ gây lỗi gì?', opts: ['NullPointerException', 'ClassCastException', 'StackOverflowError', 'Không có lỗi, Java tự khởi tạo'], ans: 0, exp: 'Cần khởi tạo hoặc kiểm tra null trước khi gọi method, để tránh NullPointerException.' },
+  { id: 'F5-4', lesson: 22, q: 'Cần giữ đúng thứ tự thêm vào của các cặp key-value. Nên dùng gì?', opts: ['HashMap', 'LinkedHashMap', 'HashSet', 'TreeSet'], ans: 1, exp: 'HashMap không đảm bảo thứ tự. LinkedHashMap giữ thứ tự thêm vào.' },
+  { id: 'F5-5', lesson: 22, q: 'Xóa phần tử của List ngay trong vòng for-each thường gây vấn đề gì?', opts: ['Không có vấn đề gì', 'Có thể ném ConcurrentModificationException', 'List tự sắp xếp lại', 'Compiler báo lỗi cú pháp'], ans: 1, exp: 'Nên dùng removeIf() hoặc Iterator để xóa an toàn trong khi duyệt.' },
+  { id: 'F5-6', lesson: 22, q: 'Khối finally chạy khi nào trong luồng thông thường?', opts: ['Chỉ khi có exception', 'Chỉ khi không có exception', 'Cả khi có exception và khi không', 'Chỉ khi catch được gọi thủ công'], ans: 2, exp: 'finally dùng cho việc dọn dẹp luôn phải làm, như đóng tài nguyên hoặc quit() driver.' },
+  { id: 'F5-7', lesson: 22, q: 'Vì sao không nên để catch (Exception e) {} rỗng trong test?', opts: ['Vì Java cấm khối catch rỗng', 'Vì nuốt lỗi có thể làm test pass giả', 'Vì làm chậm chương trình', 'Vì exception không bao giờ được ném'], ans: 1, exp: 'Exception bị nuốt làm mất nguyên nhân gốc. Test có thể báo pass dù chức năng đã hỏng.' },
+  { id: 'F5-8', lesson: 23, q: 'Overload và override khác nhau thế nào?', opts: ['Overload: cùng tên, khác danh sách tham số; override: lớp con viết lại method của lớp cha', 'Overload và override giống nhau', 'Override: cùng tên, khác tham số', 'Overload chỉ dùng cho constructor'], ans: 0, exp: 'Overload nằm trong cùng lớp hoặc kế thừa, khác tham số. Override cần cùng chữ ký ở lớp con.' },
+  { id: 'F5-9', lesson: 23, q: 'Về kế thừa trong Java, khẳng định nào đúng?', opts: ['Một class có thể extends nhiều class', 'Một class chỉ extends một class nhưng có thể implements nhiều interface', 'Interface không thể có method', 'Abstract class không thể có constructor'], ans: 1, exp: 'Java chỉ cho phép kế thừa một lớp cha, nhưng một lớp có thể triển khai nhiều interface.' },
+  { id: 'F5-10', lesson: 19, q: 'Trong Page Object Model, assert nên đặt ở đâu?', opts: ['Trong Page Object', 'Trong test; Page Object chỉ thao tác và trả về trạng thái', 'Trong @BeforeClass', 'Trong file testng.xml'], ans: 1, exp: 'Page Object đóng gói thao tác với trang. Test chịu trách nhiệm kiểm tra kết quả.' }
+] },
+{ id: 6, title: 'Đề 6 — Kiểm thử phần mềm nền tảng (ISTQB)', focus: 'Software Testing Foundation (bài 28–32)', qs: [
+  { id: 'F6-1', lesson: 28, q: 'Định nghĩa nào mô tả đúng defect?', opts: ['Hành vi sai do người dùng gây ra', 'Lỗi nằm trong sản phẩm (code, tài liệu) dẫn tới hành vi sai', 'Kết quả mong đợi của test', 'Báo cáo tổng kết cuối dự án'], ans: 1, exp: 'Error là sai sót của con người, defect là hệ quả trong sản phẩm, failure là hành vi sai khi chạy.' },
+  { id: 'F6-2', lesson: 28, q: 'Khác nhau giữa QA và QC là gì?', opts: ['QA và QC giống nhau', 'QA tập trung vào quy trình để ngăn lỗi; QC tập trung vào kiểm tra sản phẩm', 'QA chỉ làm sau khi release', 'QC không liên quan đến test'], ans: 1, exp: 'QA hướng quy trình và phòng ngừa lỗi. QC hướng sản phẩm và phát hiện lỗi.' },
+  { id: 'F6-3', lesson: 28, q: 'Nguyên tắc "kiểm thử chỉ cho thấy sự hiện diện của defect" có nghĩa là gì?', opts: ['Test pass nghĩa là phần mềm không còn lỗi', 'Test pass không chứng minh phần mềm không còn lỗi', 'Không nên viết test', 'Chỉ cần test một lần'], ans: 1, exp: 'Test có thể tìm ra lỗi nhưng không chứng minh được là không còn lỗi.' },
+  { id: 'F6-4', lesson: 29, q: 'Exit criteria nên được viết như thế nào?', opts: ['Mơ hồ như "test đủ"', 'Bằng tiêu chí đo được, ví dụ tỷ lệ test pass và số bug mức cao còn mở', 'Không cần viết', 'Theo cảm tính của developer'], ans: 1, exp: 'Tiêu chí đo được giúp quyết định khi nào dừng test một cách khách quan.' },
+  { id: 'F6-5', lesson: 30, q: 'Retesting khác regression testing thế nào?', opts: ['Retesting kiểm tra phần còn lại; regression kiểm tra bug đã sửa', 'Retesting kiểm tra bug đã sửa; regression kiểm tra phần còn lại không bị ảnh hưởng', 'Hai khái niệm giống nhau', 'Regression chỉ làm trước release'], ans: 1, exp: 'Retest xác nhận lỗi đã sửa. Regression phát hiện lỗi mới do thay đổi gây ra ở chỗ khác.' },
+  { id: 'F6-6', lesson: 30, q: 'Smoke test thường có đặc điểm gì?', opts: ['Kiểm tra sâu toàn bộ một chức năng', 'Rộng nhưng nông, kiểm tra các chức năng chính có chạy được không', 'Chỉ kiểm tra hiệu năng', 'Thay thế hoàn toàn regression'], ans: 1, exp: 'Smoke test quyết định build có đáng để test tiếp hay không, nên bao phủ rộng nhưng nông.' },
+  { id: 'F6-7', lesson: 30, q: 'Functional testing thuộc loại nào trong các khái niệm sau?', opts: ['Test level', 'Test type', 'Defect severity', 'Test environment'], ans: 1, exp: 'Functional là test type, kiểm tra chức năng. Các test level là unit, integration, system, acceptance.' },
+  { id: 'F6-8', lesson: 31, q: 'Trường tuổi hợp lệ từ 18 đến 60. Bộ giá trị biên nên chọn là gì?', opts: ['18, 30, 60', '0, 18, 60', '17, 18, 60, 61', '10, 25, 70'], ans: 2, exp: 'Boundary value testing kiểm tra giá trị ngay trong và ngay ngoài hai biên: 17, 18, 60, 61.' },
+  { id: 'F6-9', lesson: 31, q: 'Expected result của một test case nên mô tả thế nào?', opts: ['"Chạy đúng"', 'Kết quả quan sát được cụ thể, ví dụ thông báo và trạng thái hiển thị', '"Như bình thường"', 'Không cần ghi'], ans: 1, exp: 'Mô tả cụ thể giúp người khác kiểm tra và so sánh kết quả thực tế một cách khách quan.' },
+  { id: 'F6-10', lesson: 32, q: 'Severity khác priority thế nào?', opts: ['Severity là thứ tự xử lý theo nghiệp vụ; priority là mức ảnh hưởng kỹ thuật', 'Severity: mức độ ảnh hưởng tới hệ thống; priority: thứ tự cần xử lý', 'Hai khái niệm giống nhau', 'Severity chỉ dùng cho bug UI'], ans: 1, exp: 'Severity phản ánh mức độ ảnh hưởng. Priority quyết định bug nào được sửa trước.' }
+] },
+{ id: 7, title: 'Đề 7 — API Testing, HTTP và cURL', focus: 'API Testing (bài 33–37)', qs: [
+  { id: 'F7-1', lesson: 33, q: '401 và 403 khác nhau thế nào?', opts: ['401: chưa xác thực hợp lệ; 403: đã xác thực nhưng không có quyền', '401: không tìm thấy; 403: lỗi server', 'Hai mã giống nhau', '401 là thành công'], ans: 0, exp: 'Thiếu hoặc sai thông tin xác thực trả về 401. Xác thực đúng nhưng bị từ chối quyền trả về 403.' },
+  { id: 'F7-2', lesson: 33, q: 'Chỉ kiểm tra status 200 có đủ không?', opts: ['Đủ, 200 là đảm bảo đúng', 'Chưa đủ; cần kiểm tra body, header và dữ liệu lưu', 'Đủ với POST, chưa đủ với GET', 'Không cần kiểm tra gì khác ngoài header'], ans: 1, exp: 'Server có thể trả 200 với nội dung sai. Cần kiểm tra nội dung và tác động thực tế.' },
+  { id: 'F7-3', lesson: 33, q: 'Vì sao không nên đưa mật khẩu hoặc token vào URL?', opts: ['Vì URL không thể dài quá 10 ký tự', 'Vì URL dễ bị ghi vào log và lịch sử; nên đặt trong header hoặc body qua HTTPS', 'Vì server không đọc được URL', 'Vì token chỉ dùng được trong body'], ans: 1, exp: 'URL thường xuất hiện trong log, lịch sử trình duyệt và proxy, nên dễ lộ thông tin nhạy cảm.' },
+  { id: 'F7-4', lesson: 34, q: 'Gửi JSON bằng curl -d nhưng thiếu header nào thì server dễ lỗi?', opts: ['Authorization', 'Accept-Language', 'Content-Type: application/json', 'Cache-Control'], ans: 2, exp: 'Mặc định -d gửi dạng form. Cần thêm -H "Content-Type: application/json" cho JSON.' },
+  { id: 'F7-5', lesson: 34, q: 'Vì sao URL có dấu & nên đặt trong dấu nháy khi dùng curl trên shell?', opts: ['Để tăng tốc độ', 'Vì shell hiểu & là lệnh chạy nền và cắt URL', 'Vì curl không hỗ trợ &', 'Để mã hóa tiếng Việt'], ans: 1, exp: 'Nếu không có dấu nháy, shell sẽ cắt chuỗi tại ký tự &.' },
+  { id: 'F7-6', lesson: 34, q: 'Tùy chọn -X trong curl dùng để làm gì?', opts: ['Xóa cookie', 'Chỉ định HTTP method như GET, POST, PUT, DELETE', 'Bật chế độ verbose', 'Lưu response ra file'], ans: 1, exp: 'curl -X POST chỉ định method. -v bật chế độ chi tiết, -i hiển thị header response.' },
+  { id: 'F7-7', lesson: 35, q: 'Khi thiết kế test case cho một API, nhóm nào dễ bị bỏ sót nhất?', opts: ['Happy path', 'Negative, boundary và phân quyền', 'Tên của endpoint', 'Mã nguồn server'], ans: 1, exp: 'Chỉ test happy path thường bỏ sót các lỗi quan trọng nhất như dữ liệu sai, biên và quyền truy cập.' },
+  { id: 'F7-8', lesson: 35, q: 'Sau một request tạo dữ liệu bị lỗi, bạn nên kiểm tra thêm gì?', opts: ['Không cần, vì đã có status lỗi', 'Truy vấn lại để xác nhận dữ liệu không bị thay đổi sai', 'Xóa cache trình duyệt', 'Đổi method sang GET'], ans: 1, exp: 'Request lỗi không được làm đổi dữ liệu. Cần truy vấn lại để kiểm chứng.' },
+  { id: 'F7-9', lesson: 36, q: 'Trong Hoppscotch, để dùng lại cùng một URL và token ở nhiều request, nên dùng gì?', opts: ['Dán cứng vào từng request', 'Sao chép file collection', 'Thêm sleep', 'Biến environment'], ans: 3, exp: 'Biến environment giúp đổi môi trường mà không sửa từng request.' },
+  { id: 'F7-10', lesson: 37, q: 'Khi chạy JMeter để tải lớn, nên làm gì?', opts: ['Chạy trong GUI với View Results Tree bật', 'Chạy non-GUI mode và tắt View Results Tree', 'Không cần assertion', 'Chạy từng request một bằng tay'], ans: 1, exp: 'GUI tốn tài nguyên. Non-GUI mode và tắt listener nặng giúp kết quả chính xác hơn.' }
+] },
+{ id: 8, title: 'Đề 8 — SQL: ER Model, DDL, DML, Join', focus: 'Database SQL (bài 38–42)', qs: [
+  { id: 'F8-1', lesson: 38, q: 'Primary key và foreign key khác nhau thế nào?', opts: ['Primary key xác định duy nhất một dòng; foreign key trỏ tới primary key của bảng khác', 'Hai khái niệm giống nhau', 'Foreign key luôn duy nhất', 'Primary key có thể trỏ sang bảng khác'], ans: 0, exp: 'Primary key định danh dòng trong bảng. Foreign key tạo liên kết giữa các bảng.' },
+  { id: 'F8-2', lesson: 38, q: 'Có nhất thiết foreign key phải duy nhất không?', opts: ['Có, luôn luôn', 'Chỉ khi có index', 'Không; nhiều đơn có thể cùng trỏ tới một khách hàng', 'Chỉ khi dùng PostgreSQL'], ans: 2, exp: 'Quan hệ N-1 cho phép nhiều dòng cùng tham chiếu một dòng ở bảng cha.' },
+  { id: 'F8-3', lesson: 39, q: 'Nên lưu số tiền bằng kiểu dữ liệu nào?', opts: ['float', 'numeric hoặc decimal', 'varchar', 'boolean'], ans: 1, exp: 'Kiểu số thực xấp xỉ có thể làm lệch số tiền. numeric/decimal lưu chính xác.' },
+  { id: 'F8-4', lesson: 40, q: 'Câu lệnh UPDATE orders SET status = \'DONE\' không có WHERE sẽ làm gì?', opts: ['Chỉ sửa dòng đầu tiên', 'Báo lỗi cú pháp', 'Không làm gì', 'Sửa tất cả dòng trong bảng'], ans: 3, exp: 'Thiếu WHERE làm mọi dòng bị sửa. Nên chạy SELECT với cùng điều kiện trước.' },
+  { id: 'F8-5', lesson: 40, q: 'DELETE, TRUNCATE và DROP khác nhau thế nào?', opts: ['DELETE xóa dữ liệu theo điều kiện; TRUNCATE xóa toàn bộ dữ liệu; DROP xóa cả bảng', 'Ba lệnh giống nhau', 'DROP chỉ xóa một dòng', 'TRUNCATE xóa cả bảng'], ans: 0, exp: 'DELETE có WHERE linh hoạt. TRUNCATE xóa toàn bộ dữ liệu. DROP xóa định nghĩa bảng.' },
+  { id: 'F8-6', lesson: 40, q: 'Khi lọc kết quả của GROUP BY dựa trên COUNT(*), dùng mệnh đề nào?', opts: ['WHERE', 'HAVING', 'ORDER BY', 'LIMIT'], ans: 1, exp: 'WHERE lọc dòng trước khi nhóm. HAVING lọc sau khi nhóm, nên dùng được với hàm tổng hợp.' },
+  { id: 'F8-7', lesson: 41, q: 'Điều kiện lọc giá trị rỗng đúng là gì?', opts: ['WHERE phone = NULL', 'WHERE phone <> NULL', 'WHERE phone == NULL', 'WHERE phone IS NULL'], ans: 3, exp: 'NULL không thể so sánh bằng = hoặc <>. Phải dùng IS NULL hoặc IS NOT NULL.' },
+  { id: 'F8-8', lesson: 41, q: 'Biểu thức A OR B AND C không có ngoặc được hiểu thế nào?', opts: ['(A OR B) AND C', 'A OR (B AND C)', 'Báo lỗi', 'A AND B AND C'], ans: 1, exp: 'AND được ưu tiên hơn OR. Nên dùng ngoặc để tránh hiểu nhầm.' },
+  { id: 'F8-9', lesson: 41, q: 'Lọc đơn hàng trong một ngày theo cột timestamp, cách an toàn nhất là gì?', opts: ['BETWEEN ngày bắt đầu AND ngày kết thúc', 'created_at >= ngày bắt đầu AND created_at < ngày kế tiếp ngày kết thúc', 'created_at = ngày bắt đầu', 'LIKE ngày bắt đầu'], ans: 1, exp: 'BETWEEN với timestamp có thể bỏ sót dữ liệu trong ngày cuối. Dùng khoảng nửa mở là an toàn.' },
+  { id: 'F8-10', lesson: 42, q: 'Lọc cột của bảng bên phải sau LEFT JOIN bằng WHERE thì sao?', opts: ['Không ảnh hưởng gì', 'Các dòng NULL bị loại, kết quả giống INNER JOIN', 'Tăng số dòng kết quả', 'Chỉ áp dụng cho RIGHT JOIN'], ans: 1, exp: 'Điều kiện trong WHERE loại các dòng NULL sinh ra từ LEFT JOIN. Điều kiện phụ nên đặt trong ON.' }
+] },
+{ id: 9, title: 'Đề 9 — AI for Tester, Git và cấu trúc project', focus: 'AI for Tester & GIT (bài 27, 43–46)', qs: [
+  { id: 'F9-1', lesson: 43, q: 'Prompt nào tốt hơn để sinh test case?', opts: ['"Viết test case login"', 'Có ngữ cảnh, yêu cầu, ràng buộc và định dạng đầu ra cụ thể', '"Làm nhanh giúp tôi"', 'Chỉ dán tên tính năng'], ans: 1, exp: 'Prompt có cấu trúc giúp kết quả đúng và dễ kiểm tra. Prompt chung chung dễ cho kết quả thiếu sót.' },
+  { id: 'F9-2', lesson: 43, q: 'Hallucination trong LLM nghĩa là gì?', opts: ['Mô hình chạy quá chậm', 'Mô hình tạo ra thông tin nghe hợp lý nhưng sai hoặc bịa', 'Mô hình từ chối trả lời', 'Mô hình không có bộ nhớ'], ans: 1, exp: 'Kết quả AI cần được đối chiếu với yêu cầu thật, vì nó có thể bịa tên hàm, số liệu hoặc ca test.' },
+  { id: 'F9-3', lesson: 43, q: 'Khi dùng AI với dữ liệu test, điều nào nên làm?', opts: ['Dán dữ liệu khách hàng thật vào để AI hiểu rõ', 'Dùng dữ liệu giả hoặc ẩn danh theo quy định của công ty', 'Chia sẻ mật khẩu để AI tự đăng nhập', 'Gửi toàn bộ mã nguồn cho công cụ ngoài'], ans: 1, exp: 'Không đưa dữ liệu nhạy cảm vào công cụ bên ngoài. Dùng dữ liệu giả thay thế.' },
+  { id: 'F9-4', lesson: 44, q: 'Báo cáo chất lượng chỉ có pass rate có vấn đề gì?', opts: ['Không có vấn đề', 'Thiếu bug mở theo mức độ, phạm vi chưa test và rủi ro', 'Pass rate không được tính bằng số', 'Quá ngắn để gửi email'], ans: 1, exp: 'Báo cáo tốt cần số liệu kiểm chứng, bug mở theo severity, phần chưa test và rủi ro.' },
+  { id: 'F9-5', lesson: 44, q: 'AI gợi ý nguyên nhân của một lỗi. Bạn nên làm gì?', opts: ['Ghi ngay vào bug report như kết luận', 'Xác minh bằng log hoặc thử lại trước khi ghi như nguyên nhân', 'Bỏ qua mọi gợi ý của AI', 'Đổi trạng thái bug thành Closed'], ans: 1, exp: 'Gợi ý của AI chỉ là giả thuyết. Cần kiểm chứng trước khi kết luận.' },
+  { id: 'F9-6', lesson: 45, q: 'Copy code automation do AI sinh ra nhưng chưa chạy thử thì rủi ro gì?', opts: ['Không có rủi ro', 'Code có thể không chạy hoặc không phát hiện được lỗi nào', 'Code sẽ tự sửa lỗi', 'Chỉ rủi ro với Java, không với Python'], ans: 1, exp: 'Cần chạy thử và cho test fail có chủ đích để chắc test thực sự phát hiện lỗi.' },
+  { id: 'F9-7', lesson: 45, q: 'Khi nhờ AI viết SQL, nên cung cấp gì để tránh đoán sai tên cột?', opts: ['Chỉ mô tả bằng tiếng Việt', 'Schema thật của bảng', 'Mật khẩu database', 'Tên người viết code'], ans: 1, exp: 'Không có schema, AI dễ đoán tên bảng và cột sai. Vẫn cần kiểm tra lại với schema thật.' },
+  { id: 'F9-8', lesson: 46, q: 'Quy trình Git đúng cho tester khi đóng góp là gì?', opts: ['Commit thẳng vào main rồi push', 'Sửa trực tiếp trên server', 'Gửi file zip qua email', 'Clone → tạo branch → commit → push → mở pull request'], ans: 3, exp: 'Làm việc trên branch riêng và qua pull request giúp nhóm review trước khi gộp.' },
+  { id: 'F9-9', lesson: 46, q: 'fetch và pull khác nhau thế nào?', opts: ['fetch chỉ tải thay đổi về, chưa gộp; pull tải rồi gộp vào nhánh hiện tại', 'pull chỉ tải; fetch gộp', 'Hai lệnh giống hệt nhau', 'fetch xóa nhánh local'], ans: 0, exp: 'fetch cập nhật thông tin từ remote mà không thay đổi nhánh làm việc. pull = fetch + merge.' },
+  { id: 'F9-10', lesson: 46, q: 'reset và revert khác nhau thế nào khi cần hoàn tác commit đã đẩy lên nhóm?', opts: ['Hai lệnh giống nhau', 'revert tạo commit mới hoàn tác thay đổi; reset viết lại lịch sử nhánh, dễ gây xung đột với người khác', 'reset an toàn hơn cho nhánh chung', 'revert xóa file vật lý'], ans: 1, exp: 'Với nhánh đã chia sẻ, revert an toàn hơn vì không viết lại lịch sử. reset nên dùng cẩn thận, nhất là --hard.' }
+] },
+{ id: 10, title: 'Đề 10 — Tổng hợp cuối (theo tỷ trọng đánh giá phỏng vấn)', focus: 'Tổng hợp các nhóm kỹ năng và tình huống phỏng vấn', qs: [
+  { id: 'F10-1', lesson: 1, q: 'Trong dự án Selenium, phát biểu nào đúng nhất về trình duyệt và driver?', opts: ['Selenium là trình duyệt', 'Driver là thư viện assert', 'Trình duyệt và driver là phần mềm riêng, cần driver tương ứng với trình duyệt', 'Không cần trình duyệt khi chạy Selenium'], ans: 2, exp: 'Selenium điều khiển trình duyệt thông qua driver tương ứng, ví dụ ChromeDriver cho Chrome.' },
+  { id: 'F10-2', lesson: 9, q: 'Chọn điều kiện chờ phù hợp khi cần click một nút đã hiển thị nhưng có thể đang bị che.', opts: ['presenceOfElementLocated', 'elementToBeClickable kết hợp kiểm tra và xử lý lớp che', 'alertIsPresent', 'Thread.sleep(10000)'], ans: 1, exp: 'elementToBeClickable không đảm bảo không bị che, nên cần xử lý ElementClickInterceptedException hoặc kiểm tra thêm.' },
+  { id: 'F10-3', lesson: 17, q: 'Test chạy đúng khi chạy riêng nhưng fail khi chạy cả bộ. Nguyên nhân hay gặp nhất là gì?', opts: ['Test phụ thuộc thứ tự hoặc trạng thái do test khác để lại', 'TestNG bị lỗi', 'Chrome không đủ RAM', 'Selenium không hỗ trợ nhiều test'], ans: 0, exp: 'Các test cần độc lập. Trạng thái chia sẻ giữa test là nguyên nhân phổ biến gây lỗi không ổn định.' },
+  { id: 'F10-4', lesson: 19, q: 'Vì sao nên dùng Page Object Model?', opts: ['Để test chạy nhanh hơn gấp 10 lần', 'Để tách locator và thao tác trang khỏi test, sửa một chỗ khi giao diện đổi', 'Để thay thế TestNG', 'Để không cần viết assert'], ans: 1, exp: 'POM giúp giảm trùng lặp và làm bảo trì dễ hơn khi giao diện thay đổi.' },
+  { id: 'F10-5', lesson: 23, q: 'Trong Page Object, tính đóng gói (encapsulation) được thể hiện thế nào?', opts: ['Mọi field để public', 'Locator để private, bên ngoài chỉ gọi method của page', 'Không dùng class', 'Dùng static cho mọi thứ'], ans: 1, exp: 'Locator là chi tiết nội bộ. Test chỉ gọi các hành động có ý nghĩa nghiệp vụ.' },
+  { id: 'F10-6', lesson: 33, q: 'Test API trả về 200 nhưng dữ liệu sai. Nên kết luận thế nào?', opts: ['Pass vì status 200', 'Cần kiểm tra body và dữ liệu, vì 200 chưa đảm bảo nội dung đúng', 'Đây là lỗi mạng', 'Không cần báo cáo'], ans: 1, exp: 'Status code chỉ là một phần kết quả. Cần kiểm tra nội dung và tác động lên dữ liệu.' },
+  { id: 'F10-7', lesson: 40, q: 'Trước khi chạy một câu DELETE trên dữ liệu test dùng chung, việc cần làm đầu tiên là gì?', opts: ['Chạy ngay để xem kết quả', 'Chạy SELECT với cùng điều kiện WHERE để xem trước các dòng sẽ bị xóa', 'Tắt database', 'Đổi tên bảng'], ans: 1, exp: 'Xem trước dữ liệu bị ảnh hưởng là cách phòng tránh xóa nhầm.' },
+  { id: 'F10-8', lesson: 30, q: 'Sau khi sửa một lỗi nghiêm trọng, nên chạy loại test nào để đảm bảo các chức năng khác không bị ảnh hưởng?', opts: ['Retesting', 'Regression testing', 'Unit test duy nhất', 'Chỉ kiểm tra màn hình vừa sửa'], ans: 1, exp: 'Retest xác nhận lỗi đã sửa. Regression phát hiện tác động phụ lên phần khác.' },
+  { id: 'F10-9', lesson: 44, q: 'Khi báo cáo chất lượng cho quản lý, điều nào quan trọng nhất?', opts: ['Chỉ nêu số test đã viết', 'Số liệu kiểm chứng được, bug mở theo mức độ, phạm vi chưa test và rủi ro', 'Trình bày bằng AI cho đẹp', 'Chỉ nói "mọi thứ ổn"'], ans: 1, exp: 'Báo cáo tốt giúp người ra quyết định hiểu rủi ro thật, không chỉ nhìn tỷ lệ pass.' },
+  { id: 'F10-10', lesson: 47, q: 'Khi trả lời câu hỏi tình huống "Kể về lần bạn gặp bug khó", cấu trúc nào phù hợp?', opts: ['Chỉ nói kết quả', 'STAR: Situation, Task, Action, Result', 'Nói về lý thuyết chung trước', 'Kể chuyện không liên quan đến công việc'], ans: 1, exp: 'STAR giúp trả lời có ví dụ cụ thể, nêu rõ phần việc của bạn và kết quả đạt được.' }
+] }
+];
+/* Ghép 10 đề tổng hợp: đề k lấy câu thứ k của mỗi nhóm trong FINAL_BANK, nên mỗi đề có đủ mọi chủ đề. */
+var FINAL_TESTS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (k) {
+  return { id: k, title: 'Đề ' + k + ' — Tổng hợp', focus: 'Web, TestNG, Java/OOP/POM, ISTQB, API, SQL, AI & Git, phỏng vấn', qs: FINAL_BANK.map(function (b) { return b.qs[k - 1]; }) };
+});
+
 /* ===== ENGINE CORE (pure, deterministic, no DOM) ===== */
 function sbvabClone(o) { return JSON.parse(JSON.stringify(o)); }
 
@@ -2104,7 +2232,7 @@ if (typeof module !== 'undefined' && module.exports) {
   var P = loadP();
   P.lessons = P.lessons || {}; P.sims = P.sims || {}; P.flash = P.flash || {}; P.quiz = P.quiz || {};
   P.audit = P.audit || []; P.bm = P.bm || []; P.check = P.check || {}; P.last = P.last || null;
-  P.quizSessions = P.quizSessions || []; P.evalr = P.evalr || {};
+  P.quizSessions = P.quizSessions || []; P.evalr = P.evalr || {}; P.final = P.final || {};
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function $(sel, root) { return (root || document).querySelector(sel); }
@@ -2115,7 +2243,7 @@ if (typeof module !== 'undefined' && module.exports) {
   /* ---------- sidebar ---------- */
   function buildNav(route) {
     var learn = [['#/', 'Dashboard', '⌂']].concat(GROUPS.map(function (g) { return ['#/group/' + g.n, g.title, g.n]; }));
-    var review = [['#/eval', 'Đánh giá phỏng vấn', '★'], ['#/flash', 'Flashcards', '▤'], ['#/quiz', 'Quiz', '?'], ['#/audit', 'Mock Audit', '🎙'], ['#/cheat', 'Cheat Sheet', '⇄'], ['#/glossary', 'Glossary', 'A'], ['#/weak', 'Weak Points', '!']];
+    var review = [['#/eval', 'Đánh giá phỏng vấn', '★'], ['#/flash', 'Flashcards', '▤'], ['#/quiz', 'Quiz', '?'], ['#/audit', 'Mock Audit', '🎙'], ['#/final', 'Final Test', '🏁'], ['#/cheat', 'Cheat Sheet', '⇄'], ['#/glossary', 'Glossary', 'A'], ['#/weak', 'Weak Points', '!']];
     var other = [['#/refs', 'References', '§'], ['#/extra', 'Kiến thức bổ sung', '+'], ['#/data', 'Dữ liệu & Cài đặt', '⚙']];
     var html = '<div class="brand">Selenium Java Visual Audit Bootcamp<small>Học offline · Mô phỏng, không chạy Selenium thật</small></div>';
     [['Học theo nhóm kỹ năng', learn], ['Ôn tập', review], ['Khác', other]].forEach(function (grp) {
@@ -2547,6 +2675,61 @@ if (typeof module !== 'undefined' && module.exports) {
     return h;
   }
 
+  /* ---------- final test ---------- */
+  var FT = { id: 0, answers: {}, submitted: false, perm: {} };
+  function finalTest(id) { return FINAL_TESTS.filter(function (t) { return t.id === +id; })[0]; }
+  function finalPermFor(q) {
+    if (!FT.perm[q.id]) { var p = [0, 1, 2, 3]; for (var i = 3; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = p[i]; p[i] = p[j]; p[j] = t; } FT.perm[q.id] = p; }
+    return FT.perm[q.id];
+  }
+  function finalScore(T) { return T.qs.filter(function (q) { return FT.answers[q.id] === q.ans; }).length; }
+  function finalView(id) {
+    if (!id) {
+      var h = '<h1>Final Test</h1><p class="muted">10 đề tổng hợp, mỗi đề 10 câu có 4 đáp án và gồm đủ mọi chủ đề (mỗi chủ đề một câu). Nội dung lấy từ mục tiêu và lỗi thường gặp của 47 bài, và bám tỷ trọng của bảng Đánh giá phỏng vấn. Đáp án chỉ hiện sau khi bạn bấm <b>Nộp bài</b>. Điểm tốt nhất được lưu trên trình duyệt này.</p>';
+      h += '<div class="grid2">' + FINAL_TESTS.map(function (t) {
+        var r = P.final[t.id];
+        return '<div class="card"><h3 style="margin-top:0">' + esc(t.title) + '</h3><p class="muted" style="font-size:.9rem">' + esc(t.focus) + ' · ' + t.qs.length + ' câu</p>' +
+          '<p>' + (r ? '<span class="pill green">Tốt nhất: ' + r.best + '%</span> <span class="pill">Đã làm ' + r.tries + ' lần · gần nhất ' + r.last + '%</span>' : '<span class="pill gray">Chưa làm</span>') + '</p>' +
+          '<a class="pill blue" href="#/final/' + t.id + '" style="text-decoration:none">' + (r ? 'Làm lại đề này →' : 'Bắt đầu đề này →') + '</a></div>';
+      }).join('') + '</div>';
+      return h;
+    }
+    var T = finalTest(id);
+    if (!T) return '<h1>Không tìm thấy đề</h1><p><a href="#/final">← Về danh sách Final Test</a></p>';
+    if (FT.id !== T.id) FT = { id: T.id, answers: {}, submitted: false, perm: {} };
+    var sc = FT.submitted ? finalScore(T) : 0;
+    var unanswered = T.qs.filter(function (q) { return FT.answers[q.id] === undefined; }).length;
+    var out = '<p><a href="#/final">← Danh sách Final Test</a></p><h1>' + esc(T.title) + '</h1><p class="muted">' + esc(T.focus) + ' · ' + T.qs.length + ' câu. Trả lời hết rồi bấm <b>Nộp bài</b>.</p>';
+    out += '<form id="finalform">';
+    T.qs.forEach(function (q, qi) {
+      var perm = finalPermFor(q), sel = FT.answers[q.id];
+      out += '<div class="card"><h3 style="margin-top:0">Câu ' + (qi + 1) + '. ' + esc(q.q) + '</h3><p class="muted" style="font-size:.85rem">Bài ' + CODE_OF[q.lesson] + ' · ' + esc(lessonById(q.lesson).title) + '</p>';
+      perm.forEach(function (oi, di) {
+        var cls = '';
+        if (FT.submitted) cls = oi === q.ans ? ' right' : (sel === oi ? ' wrong' : '');
+        out += '<label class="opt' + cls + '"><input type="radio" name="ft' + q.id + '" value="' + oi + '" data-ft="pick" data-q="' + q.id + '"' + (sel === oi ? ' checked' : '') + (FT.submitted ? ' disabled' : '') + '> <span><b>' + String.fromCharCode(65 + di) + '.</b> ' + esc(q.opts[oi]) + '</span></label>';
+      });
+      if (FT.submitted) {
+        out += '<div class="explainq"><p><b>' + (sel === undefined ? '— Chưa chọn (tính là sai)' : sel === q.ans ? '✓ Đúng' : '✗ Sai') + '.</b> Đáp án đúng: <b>' + esc(q.opts[q.ans]) + '</b></p><p>' + esc(q.exp) + '</p></div>';
+      }
+      out += '</div>';
+    });
+    out += '</form><div class="row">';
+    if (FT.submitted) {
+      out += '<span class="pill blue">Điểm: ' + sc + ' / ' + T.qs.length + ' (' + pct(sc, T.qs.length) + '%)</span><button data-ft="retake">Làm lại đề này</button><a class="pill" href="#/final" style="text-decoration:none">Chọn đề khác</a>';
+    } else {
+      out += '<button class="primary" data-ft="submit">Nộp bài</button>' + (unanswered ? '<span class="muted">Còn ' + unanswered + ' câu chưa chọn (sẽ tính là sai).</span>' : '');
+    }
+    return out + '</div>';
+  }
+  function submitFinal() {
+    var T = finalTest(FT.id); if (!T || FT.submitted) return;
+    FT.submitted = true;
+    var sc = finalScore(T), p = pct(sc, T.qs.length), r = P.final[T.id] || { best: 0, tries: 0 };
+    P.final[T.id] = { best: Math.max(r.best, p), tries: r.tries + 1, last: p, t: Date.now() };
+    saveP();
+  }
+
   /* ---------- mock audit ---------- */
   var AU = { list: [], i: 0, revealed: false, typed: '', self: null, timerOn: false, mins: 2, left: 0, sessionCount: 10, cat: 'all', lesson: 'all', started: false, interval: null, done: 0 };
   function auditBank() {
@@ -2662,6 +2845,7 @@ if (typeof module !== 'undefined' && module.exports) {
     var m;
     if ((m = h.match(/^#\/lesson\/(\d+)/))) return { r: '#/lesson', id: +m[1] };
     if ((m = h.match(/^#\/group\/(\d)/))) return { r: '#/group', id: +m[1] };
+    if ((m = h.match(/^#\/final\/(\d+)/))) return { r: '#/final', id: +m[1] };
     return { r: h.split('?')[0] || '#/' };
   }
   function render_page() {
@@ -2677,6 +2861,7 @@ if (typeof module !== 'undefined' && module.exports) {
     else if (rt.r === '#/flash') main.innerHTML = fcView();
     else if (rt.r === '#/quiz') main.innerHTML = quizView();
     else if (rt.r === '#/audit') main.innerHTML = auditView();
+    else if (rt.r === '#/final') main.innerHTML = finalView(rt.id);
     else if (rt.r === '#/cheat') main.innerHTML = cheatView();
     else if (rt.r === '#/glossary') main.innerHTML = glossaryView('');
     else if (rt.r === '#/weak') main.innerHTML = weakView();
@@ -2720,6 +2905,12 @@ if (typeof module !== 'undefined' && module.exports) {
       else if (fca === 'rate' && card) { rateCard(card, t.getAttribute('data-r')); FC.i = Math.min(FC.list.length - 1, FC.i + 1); FC.flipped = false; }
       return render_page();
     }
+    var ft = t.getAttribute('data-ft');
+    if (ft) {
+      if (ft === 'submit') submitFinal();
+      else if (ft === 'retake') FT = { id: FT.id, answers: {}, submitted: false, perm: {} };
+      return render_page();
+    }
     var qz = t.getAttribute('data-qz');
     if (qz === 'submit' || qz === 'retry' || qz === 'retake' || qz === 'start') {
       if (qz === 'start') { var m = $('[data-qz="mode"]').value, ar = $('[data-qz="arg"]').value; pickQuiz(m, ar); }
@@ -2761,7 +2952,7 @@ if (typeof module !== 'undefined' && module.exports) {
         var o = JSON.parse(reader.result);
         if (!o || o.sbvab !== 1 || typeof o.progress !== 'object') throw new Error('File không đúng định dạng tiến độ của ứng dụng này.');
         if (!window.confirm('Thay tiến độ hiện tại trên máy này bằng nội dung file "' + file.name + '"?')) return;
-        P = o.progress; P.lessons = P.lessons || {}; P.sims = P.sims || {}; P.flash = P.flash || {}; P.quiz = P.quiz || {}; P.audit = P.audit || []; P.bm = P.bm || []; P.check = P.check || {}; P.evalr = P.evalr || {};
+        P = o.progress; P.lessons = P.lessons || {}; P.sims = P.sims || {}; P.flash = P.flash || {}; P.quiz = P.quiz || {}; P.audit = P.audit || []; P.bm = P.bm || []; P.check = P.check || {}; P.evalr = P.evalr || {}; P.final = P.final || {};
         saveP(); FC.list = []; render_page();
         var msg = $('#syncmsg'); if (msg) msg.textContent = 'Đã nhập tiến độ từ file.';
       } catch (x) { window.alert('Không nhập được: ' + x.message); }
@@ -2784,7 +2975,7 @@ if (typeof module !== 'undefined' && module.exports) {
       try {
         var o = JSON.parse($('#jsonbox').value);
         if (!o || o.sbvab !== 1 || typeof o.progress !== 'object') throw new Error('Định dạng không đúng (cần {sbvab:1, progress:{...}}).');
-        P = o.progress; P.lessons = P.lessons || {}; P.sims = P.sims || {}; P.flash = P.flash || {}; P.quiz = P.quiz || {}; P.audit = P.audit || []; P.bm = P.bm || []; P.check = P.check || {}; P.evalr = P.evalr || {};
+        P = o.progress; P.lessons = P.lessons || {}; P.sims = P.sims || {}; P.flash = P.flash || {}; P.quiz = P.quiz || {}; P.audit = P.audit || []; P.bm = P.bm || []; P.check = P.check || {}; P.evalr = P.evalr || {}; P.final = P.final || {};
         saveP(); FC.list = []; if (msg) msg.textContent = 'Đã nhập tiến độ thành công.'; render_page();
       } catch (x) { if (msg) msg.textContent = 'Lỗi nhập: ' + x.message; }
     } else if (dt === 'download') {
@@ -2805,7 +2996,7 @@ if (typeof module !== 'undefined' && module.exports) {
     } else if (dt === 'reset') {
       if (window.confirm('Xóa toàn bộ tiến độ trên trình duyệt này? Thao tác không thể hoàn tác.')) {
         if (window.prompt('Gõ RESET (chữ hoa) để xác nhận:') === 'RESET') {
-          P = { lessons: {}, sims: {}, flash: {}, quiz: {}, audit: [], bm: [], check: {}, last: null, quizSessions: [], evalr: {} };
+          P = { lessons: {}, sims: {}, flash: {}, quiz: {}, audit: [], bm: [], check: {}, last: null, quizSessions: [], evalr: {}, final: {} };
           saveP(); FC.list = []; render_page();
         }
       }
@@ -2818,6 +3009,7 @@ if (typeof module !== 'undefined' && module.exports) {
     if (t.matches('input[data-act="pred"]')) { var c2 = CTL[t.getAttribute('data-sim')]; if (c2) { c2.pred = +t.getAttribute('data-i'); } return; }
     if (t.matches('[data-fcf]')) { FC.filter[t.getAttribute('data-fcf')] = t.value; FC.list = []; return render_page(); }
     if (t.matches('[data-qz="pick"]')) { QZ.answers[t.getAttribute('data-q')] = +t.value; return; }
+    if (t.matches('[data-ft="pick"]')) { FT.answers[t.getAttribute('data-q')] = +t.value; return; }
     if (t.id === 'importfile') { handleImportFile(t.files && t.files[0]); t.value = ''; return; }
     if (t.matches('[data-check]')) { P.check[t.getAttribute('data-check')] = t.checked; saveP(); return; }
     if (t.matches('[data-au="mode"]')) return;

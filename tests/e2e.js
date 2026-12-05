@@ -22,7 +22,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   let txt = await page.$eval('#main', e => e.textContent);
   check('Dashboard renders', /Selenium Java Visual Audit Bootcamp/.test(txt) && /Lộ trình theo nhóm kỹ năng/.test(txt));
   const navCount = await page.$$eval('#side nav a', a => a.length);
-  check('Sidebar has 18 navigation links', navCount === 18, navCount);
+  check('Sidebar has 19 navigation links', navCount === 19, navCount);
 
   // 2. Every lesson renders with exactly three simulations
   let lessonProblems = [];

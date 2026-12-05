@@ -1,9 +1,9 @@
 const fs = require('fs'), vm = require('vm');
 const S = process.argv[2] + '/src/';
-const files = ['03-lessons.js', '05-sims-a.js', '06-sims-b.js', '05c-extra.js', '07-cards.js', '08-quiz.js', '09-audit.js', '11-add-lesson.js', '12-lessons-java.js', '13-lessons-testing.js', '14-lessons-api.js', '15-lessons-sql.js', '16-lessons-ai-git.js', '17-curriculum.js', '01-core.js'];
+const files = ['03-lessons.js', '05-sims-a.js', '06-sims-b.js', '05c-extra.js', '07-cards.js', '08-quiz.js', '09-audit.js', '11-add-lesson.js', '12-lessons-java.js', '13-lessons-testing.js', '14-lessons-api.js', '15-lessons-sql.js', '16-lessons-ai-git.js', '17-curriculum.js', '18-final.js', '01-core.js'];
 const ctx = {}; vm.createContext(ctx);
 vm.runInContext(files.map(f => fs.readFileSync(S + f, 'utf8')).join('\n') + '\n;this.__ok=1;', ctx);
-const { LESSONS, SIMS, CARDS, QUIZ, AUDIT, CHEAT, GLOSSARY, sbvabBuildSnapshots, sbvabDiff, GROUPS, EVAL_ROWS } = ctx;
+const { LESSONS, SIMS, CARDS, QUIZ, AUDIT, CHEAT, GLOSSARY, FINAL_TESTS, sbvabBuildSnapshots, sbvabDiff, GROUPS, EVAL_ROWS } = ctx;
 let fail = 0; const bad = (m) => { fail++; console.log('FAIL:', m); };
 const ok = (c, m) => { if (!c) bad(m); };
 const cnt = (arr, k) => arr.reduce((a, x) => (a[x[k]] = (a[x[k]] || 0) + 1, a), {});
@@ -70,6 +70,20 @@ SIMS.forEach(sim => {
 ok(CARDS.length === 141, 'cards=141 got ' + CARDS.length);
 const cl = cnt(CARDS, 'lesson'); for (let i = 1; i <= 47; i++) ok(cl[i] === 3, `cards lesson ${i} = ${cl[i]}`);
 CARDS.forEach(c => { if (!c.q || !c.a || !c.vi || !c.kw.length || !['Dễ', 'Vừa', 'Khó'].includes(c.diff)) bad('card ' + c.id); });
+// final test: 10 đề x 10 câu, đáp án hợp lệ, bài tồn tại
+ok(FINAL_TESTS.length === 10, 'final tests=10 got ' + FINAL_TESTS.length);
+const finalIds = new Set();
+FINAL_TESTS.forEach(T => {
+  ok(T.qs.length === 10, 'final test ' + T.id + ' has ' + T.qs.length + ' questions');
+  ok(T.title && T.focus, 'final test ' + T.id + ' title/focus');
+  T.qs.forEach(q => {
+    ok(!finalIds.has(q.id), 'dup final id ' + q.id); finalIds.add(q.id);
+    ok(ids.has(q.lesson), q.id + ' lesson exists');
+    ok(q.opts.length === 4 && new Set(q.opts).size === 4, q.id + ' final options');
+    ok(q.ans >= 0 && q.ans <= 3, q.id + ' final ans');
+    ok(q.exp && q.exp.length > 10, q.id + ' final exp');
+  });
+});
 // quiz
 ok(QUIZ.length === 141, 'quiz=141 got ' + QUIZ.length);
 const ql = cnt(QUIZ, 'lesson'); for (let i = 1; i <= 47; i++) ok(ql[i] === 3, `quiz lesson ${i} = ${ql[i]}`);
